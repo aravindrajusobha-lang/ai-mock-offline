@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children }) {
   const location = useLocation();
 
   if (status === 'loading') {
-    return <Loader label="Restoring your TalkReady session..." />;
+    return <Loader label="Restoring your AI Mock Interview session..." />;
   }
 
   if (status === 'error') {

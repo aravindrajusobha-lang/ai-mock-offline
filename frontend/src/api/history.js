@@ -6,7 +6,7 @@ export async function getHistory() {
     ? response
     : response?.sessions ?? response?.data?.sessions ?? response?.data;
   if (!Array.isArray(sessions)) {
-    throw new ApiError('The TalkReady server returned an invalid history list.', {
+    throw new ApiError('The AI Mock Interview server returned an invalid history list.', {
       code: 'INVALID_HISTORY_RESPONSE',
       details: response,
     });
@@ -18,7 +18,7 @@ export async function getProgress() {
   const response = await apiRequest('/api/progress');
   const progress = response?.progress ?? response?.data?.progress ?? response?.data ?? response;
   if (!progress || typeof progress !== 'object' || Array.isArray(progress)) {
-    throw new ApiError('The TalkReady server returned invalid progress data.', {
+    throw new ApiError('The AI Mock Interview server returned invalid progress data.', {
       code: 'INVALID_PROGRESS_RESPONSE',
       details: response,
     });

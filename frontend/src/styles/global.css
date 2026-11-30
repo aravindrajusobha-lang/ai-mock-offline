@@ -6,6 +6,7 @@ html {
   min-width: 320px;
   min-height: 100%;
   background: var(--color-background);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -13,9 +14,7 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--color-text);
-  background:
-    radial-gradient(ellipse at 50% -18rem, rgb(37 99 235 / 10%), transparent 55%),
-    var(--color-background);
+  background: var(--color-background);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -165,7 +164,7 @@ a {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.65rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   background: var(--color-surface);
@@ -213,7 +212,7 @@ a {
 }
 
 .button-danger:hover:not(:disabled) {
-  background: #b91c1c;
+  background: #6d28d9;
 }
 
 .button-text {
@@ -224,7 +223,7 @@ a {
 }
 
 .button-text:hover:not(:disabled) {
-  background: rgb(37 99 235 / 8%);
+  background: rgb(189 138 53 / 8%);
 }
 
 .auth-submit {
@@ -250,8 +249,8 @@ a {
   padding: 0.85rem 1rem;
   border: 1px solid rgb(220 38 38 / 25%);
   border-radius: var(--radius-control);
-  color: #991b1b;
-  background: #fef2f2;
+  color: #6d28d9;
+  background: var(--color-primary-soft);
   font-size: 0.9rem;
 }
 
@@ -368,8 +367,8 @@ a.home-card:hover {
 }
 
 .home-card-primary {
-  border-color: rgb(37 99 235 / 30%);
-  background: linear-gradient(145deg, #eff6ff, #fff 72%);
+  border-color: rgb(189 138 53 / 30%);
+  background: linear-gradient(145deg, var(--color-primary-soft), #fff 72%);
 }
 
 .home-card-kicker {
@@ -401,7 +400,7 @@ a.home-card:hover {
 
 .home-card-disabled {
   color: var(--color-muted);
-  background: #f1f5f9;
+  background: var(--color-background);
   box-shadow: none;
 }
 
@@ -413,8 +412,8 @@ a.home-card:hover {
   margin-top: auto;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  color: #475569;
-  background: #e2e8f0;
+  color: var(--color-text);
+  background: var(--color-primary-soft);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -443,7 +442,7 @@ a.home-card:hover {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   background: var(--color-surface);
@@ -488,8 +487,8 @@ a.home-card:hover {
 
 .count-option.selected {
   border-color: var(--color-primary);
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .count-option input {
@@ -541,7 +540,7 @@ a.home-card:hover {
   height: 0.5rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--color-primary-soft);
 }
 
 .progress-track span {
@@ -579,8 +578,8 @@ a.home-card:hover {
 .question-type {
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
   font-size: 0.78rem;
   font-weight: 650;
   text-transform: capitalize;
@@ -610,14 +609,14 @@ a.home-card:hover {
   min-height: 10rem;
   resize: vertical;
   padding: 0.9rem 1rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   background: var(--color-surface);
 }
 
 .answer-form textarea:disabled {
-  background: #f1f5f9;
+  background: var(--color-background);
 }
 
 .answer-form-footer {
@@ -645,7 +644,7 @@ a.home-card:hover {
 .thinking-message::before {
   width: 0.65rem;
   height: 0.65rem;
-  border: 2px solid #bfdbfe;
+  border: 2px solid #e9d5ff;
   border-top-color: var(--color-primary);
   border-radius: 50%;
   content: "";
@@ -669,20 +668,20 @@ a.home-card:hover {
 
 .reaction-strong {
   border-color: rgb(22 163 74 / 25%);
-  color: #166534;
-  background: #f0fdf4;
+  color: #6d28d9;
+  background: var(--color-primary-soft);
 }
 
 .reaction-partial {
   border-color: rgb(245 158 11 / 30%);
-  color: #92400e;
-  background: #fffbeb;
+  color: #6b5b82;
+  background: var(--color-primary-soft);
 }
 
 .reaction-weak {
   border-color: rgb(220 38 38 / 25%);
-  color: #991b1b;
-  background: #fef2f2;
+  color: #6d28d9;
+  background: var(--color-primary-soft);
 }
 
 .reaction-neutral {
@@ -696,7 +695,7 @@ a.home-card:hover {
   border-left: 4px solid var(--color-accent);
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
   color: #5b21b6;
-  background: #f5f3ff;
+  background: var(--color-primary-soft);
 }
 
 .hint-response-label {
@@ -725,8 +724,8 @@ a.home-card:hover {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -759,13 +758,13 @@ a.home-card:hover {
 }
 
 .button-secondary {
-  border-color: #c4b5fd;
+  border-color: var(--color-primary-hover);
   color: #6d28d9;
-  background: #f5f3ff;
+  background: var(--color-primary-soft);
 }
 
 .button-secondary:hover:not(:disabled) {
-  background: #ede9fe;
+  background: var(--color-primary-soft);
 }
 
 .interview-error {
@@ -807,9 +806,9 @@ a.home-card:hover {
   justify-content: center;
   margin-bottom: 1.25rem;
   padding: clamp(1.5rem, 5vw, 2.5rem);
-  border: 1px solid rgb(37 99 235 / 22%);
+  border: 1px solid rgb(189 138 53 / 22%);
   border-radius: var(--radius-card);
-  background: linear-gradient(135deg, #eff6ff, #fff 78%);
+  background: linear-gradient(135deg, var(--color-primary-soft), #fff 78%);
 }
 
 .score-card .eyebrow {
@@ -889,47 +888,47 @@ a.home-card:hover {
 .coaching-success {
   border-color: rgb(22 163 74 / 28%);
   border-left-color: var(--color-success);
-  background: #f0fdf4;
+  background: var(--color-primary-soft);
 }
 
 .coaching-success h2 {
-  color: #166534;
+  color: #6d28d9;
 }
 
 .coaching-warning {
   border-color: rgb(245 158 11 / 30%);
   border-left-color: var(--color-warning);
-  background: #fffbeb;
+  background: var(--color-primary-soft);
 }
 
 .coaching-warning h2 {
-  color: #92400e;
+  color: #6b5b82;
 }
 
 .coaching-danger {
   border-color: rgb(220 38 38 / 26%);
   border-left-color: var(--color-danger);
-  background: #fef2f2;
+  background: var(--color-primary-soft);
 }
 
 .coaching-danger h2 {
-  color: #991b1b;
+  color: #6d28d9;
 }
 
 .coaching-primary {
-  border-color: rgb(37 99 235 / 24%);
+  border-color: rgb(189 138 53 / 24%);
   border-left-color: var(--color-primary);
-  background: #eff6ff;
+  background: var(--color-primary-soft);
 }
 
 .coaching-primary h2 {
-  color: #1d4ed8;
+  color: var(--color-primary);
 }
 
 .coaching-accent {
-  border-color: rgb(124 58 237 / 25%);
+  border-color: rgb(189 138 53 / 25%);
   border-left-color: var(--color-accent);
-  background: #f5f3ff;
+  background: var(--color-primary-soft);
 }
 
 .coaching-accent h2 {
@@ -1035,12 +1034,12 @@ a.home-card:hover {
   padding: 1.5rem;
   border: 1px solid rgb(245 158 11 / 28%);
   border-radius: var(--radius-card);
-  background: #fffbeb;
+  background: var(--color-primary-soft);
 }
 
 .weak-topics h2 {
   margin: 0;
-  color: #92400e;
+  color: #6b5b82;
   font-size: 1.2rem;
 }
 
@@ -1056,8 +1055,8 @@ a.home-card:hover {
 .weak-topics li {
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
-  color: #78350f;
-  background: #fef3c7;
+  color: #6b5b82;
+  background: var(--color-primary-soft);
   font-size: 0.86rem;
   font-weight: 650;
 }
@@ -1086,7 +1085,7 @@ a.home-card:hover {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   background: var(--color-surface);
@@ -1101,8 +1100,8 @@ a.home-card:hover {
   padding: 0.75rem 1rem;
   border: 1px solid rgb(22 163 74 / 25%);
   border-radius: var(--radius-control);
-  color: #166534;
-  background: #f0fdf4;
+  color: #6d28d9;
+  background: var(--color-primary-soft);
   font-weight: 650;
 }
 
@@ -1193,13 +1192,13 @@ a.home-card:hover {
 }
 
 .note-tag-built-in {
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .note-tag-personal {
   color: #6d28d9;
-  background: #f5f3ff;
+  background: var(--color-primary-soft);
 }
 
 .note-meta {
@@ -1221,7 +1220,7 @@ a.home-card:hover {
   display: grid;
   justify-items: center;
   padding: clamp(2rem, 6vw, 3.5rem);
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-card);
   background: rgb(255 255 255 / 70%);
   text-align: center;
@@ -1234,7 +1233,7 @@ a.home-card:hover {
   place-items: center;
   border-radius: 50%;
   color: var(--color-primary);
-  background: #eff6ff;
+  background: var(--color-primary-soft);
   font-size: 1.6rem;
   font-weight: 500;
 }
@@ -1305,7 +1304,7 @@ a.home-card:hover {
   min-height: 15rem;
   resize: vertical;
   padding: 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-heading);
   background: var(--color-surface);
@@ -1333,8 +1332,8 @@ a.home-card:hover {
   padding: 1rem;
   border: 1px solid rgb(22 163 74 / 25%);
   border-radius: var(--radius-control);
-  color: #166534;
-  background: #f0fdf4;
+  color: #6d28d9;
+  background: var(--color-primary-soft);
 }
 
 .preview-check {
@@ -1357,7 +1356,7 @@ a.home-card:hover {
 
 .import-preview h2 {
   margin: 0;
-  color: #14532d;
+  color: #6d28d9;
   font-size: 1rem;
 }
 

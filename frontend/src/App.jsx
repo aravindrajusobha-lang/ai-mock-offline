@@ -6,6 +6,7 @@ import NotesPage from './pages/NotesPage.jsx';
 import SetupPage from './pages/SetupPage.jsx';
 import InterviewPage from './pages/InterviewPage.jsx';
 import HomePage from './pages/HomePage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import ReportPage from './pages/ReportPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
 import ProgressPage from './pages/ProgressPage.jsx';
@@ -18,10 +19,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
-      <Route
-        path="/"
-        element={<ProtectedRoute><HomePage /></ProtectedRoute>}
-      />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/app" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route
         path="/admin"
         element={<AdminRoute><AdminPage /></AdminRoute>}

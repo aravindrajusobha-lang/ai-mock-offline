@@ -6,8 +6,11 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { InterviewProvider } from './context/InterviewContext.jsx';
 import { NotesProvider } from './context/NotesContext.jsx';
 import { PreferencesProvider } from './context/PreferencesContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import './styles/tailwind.css';
 import './styles/variables.css';
 import './styles/global.css';
+import './styles/themes.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -16,7 +19,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <NotesProvider>
           <InterviewProvider>
             <PreferencesProvider>
-              <App />
+              <ThemeProvider>
+                <App />
+              </ThemeProvider>
             </PreferencesProvider>
           </InterviewProvider>
         </NotesProvider>

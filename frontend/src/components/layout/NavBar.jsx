@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Button from '../common/Button.jsx';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function NavBar() {
@@ -7,14 +8,16 @@ export default function NavBar() {
 
   return (
     <header className="site-header">
-      <Link className="brand" to="/" aria-label="TalkReady home">
-        <span className="brand-mark" aria-hidden="true">T</span>
-        <span>TalkReady</span>
+      <Link className="brand" to="/app" aria-label="AI Mock Interview workspace">
+        <span className="brand-mark" aria-hidden="true">A</span>
+        <span>AI Mock Interview</span>
       </Link>
       <span className="header-caption">Interview practice, at your pace</span>
       <nav className="header-actions" aria-label="Account">
+        <ThemeToggle />
         {status === 'authenticated' ? (
           <>
+            <Link className="header-link" to="/">About</Link>
             <Link className="header-link" to="/notes">Notes</Link>
             <Link className="header-link" to="/setup">Practice</Link>
             <Link className="header-link" to="/history">History</Link>
