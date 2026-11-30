@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 export class BackendUnreachableError extends ApiError {
   constructor(cause) {
-    super("Can't reach the TalkReady server", {
+    super("Can't reach the AI Mock Interview server", {
       code: 'BACKEND_UNREACHABLE',
       details: cause,
     });
@@ -70,7 +70,7 @@ async function readResponse(response) {
     return JSON.parse(text);
   } catch (cause) {
     if (response.ok) {
-      throw new ApiError('The TalkReady server returned an invalid response.', {
+      throw new ApiError('The AI Mock Interview server returned an invalid response.', {
         status: response.status,
         code: 'INVALID_RESPONSE',
         details: cause,
@@ -116,7 +116,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
       throw new BackendUnreachableError(errorPayload);
     }
     throw new ApiError(
-      errorPayload?.message || `TalkReady request failed with status ${response.status}.`,
+      errorPayload?.message || `AI Mock Interview request failed with status ${response.status}.`,
       {
         status: response.status,
         code: errorPayload?.code || 'API_ERROR',

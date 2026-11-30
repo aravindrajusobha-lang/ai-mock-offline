@@ -54,7 +54,7 @@ export default function ProgressPage() {
               <article className="progress-metric">
                 <span>Average score</span>
                 <strong>{display(average)}</strong>
-                <small>As returned by TalkReady</small>
+                <small>As returned by AI Mock Interview</small>
               </article>
               <article className="progress-metric">
                 <span>Sessions completed</span>

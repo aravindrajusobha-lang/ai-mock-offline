@@ -13,14 +13,14 @@ export async function getReport(sessionId) {
       }
       return { ...report, ...parsed };
     } catch (cause) {
-      throw new ApiError('The TalkReady server returned an invalid session report.', {
+      throw new ApiError('The AI Mock Interview server returned an invalid session report.', {
         code: 'INVALID_REPORT_RESPONSE',
         details: cause,
       });
     }
   }
   if (!report || typeof report !== 'object' || Array.isArray(report)) {
-    throw new ApiError('The TalkReady server returned an invalid session report.', {
+    throw new ApiError('The AI Mock Interview server returned an invalid session report.', {
       code: 'INVALID_REPORT_RESPONSE',
       details: response,
     });

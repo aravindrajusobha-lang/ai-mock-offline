@@ -60,7 +60,7 @@ export default function AuthPage({ mode }) {
       } else {
         await login(credentials);
       }
-      navigate(location.state?.from?.pathname || '/', { replace: true });
+      navigate(location.state?.from?.pathname || '/app', { replace: true });
     } catch (error) {
       setFormError(error);
     } finally {
@@ -71,7 +71,7 @@ export default function AuthPage({ mode }) {
   return (
     <PageFrame>
       <section className="auth-panel" aria-labelledby="auth-title">
-        <p className="eyebrow">TalkReady</p>
+        <p className="eyebrow">AI Mock Interview</p>
         <h1 id="auth-title">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
         <p className="auth-intro">
           {isRegister
@@ -141,7 +141,7 @@ export default function AuthPage({ mode }) {
         </form>
 
         <p className="auth-switch">
-          {isRegister ? 'Already have an account?' : 'New to TalkReady?'}{' '}
+          {isRegister ? 'Already have an account?' : 'New to AI Mock Interview?'}{' '}
           <Link to={isRegister ? '/login' : '/register'}>
             {isRegister ? 'Sign in' : 'Create an account'}
           </Link>

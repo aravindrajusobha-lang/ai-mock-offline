@@ -5,7 +5,7 @@ import ProtectedRoute from './ProtectedRoute.jsx';
 function AdminOnly({ children }) {
   const { user } = useAuth();
   if (user?.role !== 'admin' && user?.isAdmin !== true) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
   return children;
 }
