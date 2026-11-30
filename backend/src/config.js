@@ -5,9 +5,15 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const portValue = process.env.TALKREADY_PORT;
+const port = portValue === undefined || portValue === '' ? 3737 : Number(portValue);
+if (!Number.isInteger(port) || port < 0 || port > 65535) {
+  throw new TypeError('TALKREADY_PORT must be an integer between 0 and 65535.');
+}
+
 export const config = {
   host: process.env.TALKREADY_HOST || '127.0.0.1',
-  port: parseInt(process.env.TALKREADY_PORT, 10) || 3737,
+  port,
   allowLan: process.argv.includes('--allow-lan'),
   dataDir: process.env.TALKREADY_DATA_DIR || (process.platform === 'win32'
     ? path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE, 'AppData', 'Local'), 'TalkReady')

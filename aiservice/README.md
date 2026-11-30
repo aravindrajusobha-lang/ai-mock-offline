@@ -35,6 +35,18 @@ cd aiservice
 npm test
 ```
 
+## Run the standalone development server
+
+```powershell
+npm run dev
+```
+
+The service listens on `http://127.0.0.1:3939` by default. Set `AI_SERVICE_HOST` or
+`AI_SERVICE_PORT` to change the bind address or port. `npm start` runs the same
+server without file watching. The standalone server exposes the operations below
+directly (for example, `POST /notes/parse`); when the app backend is available,
+it can also mount the Express router described next.
+
 ## Modules
 
 | File | Responsibility |
