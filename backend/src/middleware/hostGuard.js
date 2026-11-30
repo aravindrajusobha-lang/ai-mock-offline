@@ -1,7 +1,14 @@
-import { Request, Response, NextFunction } from 'express';
-
 export function hostGuard(req, res, next) {
-  const host = req.headers.host?.split(':')[0];
+  const rawHost = req.headers.host;
+  let host = '';
+  if (typeof rawHost === 'string') {
+    try {
+      // URL handles both host:port and bracketed IPv6 authorities.
+      host = new URL(`http://${rawHost}`).hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    } catch {
+      host = '';
+    }
+  }
   const allowed = ['localhost', '127.0.0.1', '::1'];
   const config = req.app.get('config') || {};
   const allowLan = config.allowLan;
