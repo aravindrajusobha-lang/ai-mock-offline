@@ -2,15 +2,9 @@ import express from 'express';
 import helmet from 'helmet';
 import { json } from 'express';
 import path from 'path';
-import { fileURLToPath } from 'url';
-import { config } from './config.js';
-import healthRouter from './routes/health.js';
-import authRouter from './routes/auth.js';
-import adminRouter from './routes/admin.js';
-import notesRouter from './routes/notes.js';
-import topicsRouter from './routes/topics.js';
-import interviewsRouter from './routes/interviews.js';
-import reportsRouter from './routes/reports.js';
+import { createHealthRouter } from './routes/health.js';
+import { createAuthRouter } from './routes/auth.js';
+import { createNotesRouter } from './routes/notes.js';
 import { hostGuard } from './middleware/hostGuard.js';
 import { originGuard } from './middleware/originGuard.js';
 import { errorHandler } from './middleware/errors.js';
@@ -20,6 +14,7 @@ export function createApp({ db, config }) {
   const app = express();
   // expose config for middleware that may need it
   app.set('config', config);
+  app.set('db', db);
 
   // Security headers
   app.use(helmet({
@@ -52,13 +47,9 @@ export function createApp({ db, config }) {
 
   // API router base path
   const apiRouter = express.Router();
-  apiRouter.use('/health', healthRouter);
-  apiRouter.use('/auth', authRouter);
-  apiRouter.use('/admin', adminRouter);
-  apiRouter.use('/notes', notesRouter);
-  apiRouter.use('/topics', topicsRouter);
-  apiRouter.use('/interviews', interviewsRouter);
-  apiRouter.use('/reports', reportsRouter);
+  apiRouter.use('/health', createHealthRouter());
+  apiRouter.use('/auth', createAuthRouter());
+  apiRouter.use('/notes', createNotesRouter());
   // unknown API routes -> 404 JSON
   apiRouter.use((req, res, next) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found' } });
@@ -70,8 +61,9 @@ export function createApp({ db, config }) {
   if (config.staticDir) {
     app.use(express.static(config.staticDir));
     // fallback to index.html for non‑API GETs
-    app.get('*', (req, res, next) => {
+    app.use((req, res, next) => {
       if (req.method !== 'GET') return next();
+      if (req.path.startsWith('/api/')) return next();
       const indexPath = path.join(config.staticDir, 'index.html');
       res.sendFile(indexPath, err => {
         if (err) next();
