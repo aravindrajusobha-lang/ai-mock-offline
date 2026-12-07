@@ -107,6 +107,18 @@ const questions = [
     question: 'What is one skill you have been working to improve recently?',
     category: 'Growth',
   },
+  {
+    question: 'How would you explain a difficult idea to a teammate who is new to it?',
+    category: 'Communication',
+  },
+  {
+    question: 'Tell me about a time you had to change your plan after getting new information.',
+    category: 'Situational',
+  },
+  {
+    question: 'What would you like to learn in your next role?',
+    category: 'Motivation',
+  },
 ];
 
 const faqs = [

@@ -117,8 +117,10 @@ export default function InterviewPage() {
 
   useEffect(() => {
     if (data && isInterviewFinished(data)) {
-      goToReport(data);
+      const timer = window.setTimeout(() => goToReport(data), 2500);
+      return () => window.clearTimeout(timer);
     }
+    return undefined;
   }, [data, goToReport]);
 
   useEffect(() => {
@@ -162,9 +164,7 @@ export default function InterviewPage() {
     setBusy(true);
     try {
       const response = await submitAnswer(answer.trim());
-      if (isInterviewFinished(response)) {
-        goToReport(response);
-      } else {
+      if (!isInterviewFinished(response)) {
         setRestoreFocus(true);
       }
     } catch {
@@ -172,7 +172,7 @@ export default function InterviewPage() {
     } finally {
       setBusy(false);
     }
-  }, [answer, goToReport, interactionBusy, submitAnswer]);
+  }, [answer, interactionBusy, submitAnswer]);
 
   const handleHint = useCallback(async () => {
     if (interactionBusy || nextHintLevel === 'done') {
@@ -197,9 +197,7 @@ export default function InterviewPage() {
     setBusy(true);
     try {
       const response = await skipQuestion();
-      if (isInterviewFinished(response)) {
-        goToReport(response);
-      } else {
+      if (!isInterviewFinished(response)) {
         setRestoreFocus(true);
       }
     } catch {
@@ -207,7 +205,7 @@ export default function InterviewPage() {
     } finally {
       setBusy(false);
     }
-  }, [goToReport, interactionBusy, skipQuestion]);
+  }, [interactionBusy, skipQuestion]);
 
   const handleFinish = useCallback(async () => {
     if (interactionBusy) {
@@ -216,7 +214,7 @@ export default function InterviewPage() {
     setBusy(true);
     try {
       const response = await finishInterview();
-      goToReport(response);
+      if (!isInterviewFinished(response)) goToReport(response);
     } catch {
       setRestoreFocus(true);
     } finally {
@@ -256,10 +254,11 @@ export default function InterviewPage() {
             <p className="eyebrow">Practice session</p>
             <h1 id="interview-heading">You've got this</h1>
           </div>
-          <ProgressBar current={progress.current} total={progress.total} />
+          <ProgressBar current={progress.current} total={progress.total} stage={data?.stage} />
         </div>
 
         {error && <ErrorBanner error={error} onRetry={retryLoad} />}
+        <ReactionLine reaction={reaction} />
         <QuestionCard question={question} />
         {hintText && (
           <div className="hint-response" role="status" aria-live="polite">
@@ -267,7 +266,6 @@ export default function InterviewPage() {
             <p>{hintText}</p>
           </div>
         )}
-        <ReactionLine reaction={reaction} />
         {showNudge && nextHintLevel !== 'done' && <Nudge onHint={handleHint} />}
         <AnswerBox
           answer={answer}

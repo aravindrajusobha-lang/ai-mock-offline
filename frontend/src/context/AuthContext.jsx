@@ -88,7 +88,7 @@ export function AuthProvider({ children }) {
       setUser(authenticatedUser);
       setRestoreError(null);
       setStatus('authenticated');
-      return authenticatedUser;
+      return { user: authenticatedUser, recoveryCode: response.recoveryCode ?? null };
     } catch (error) {
       clearAuthToken();
       setUser(null);

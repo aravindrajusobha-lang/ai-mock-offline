@@ -41,6 +41,8 @@ export default function SetupPage() {
   const [noteSetId, setNoteSetId] = useState(searchParams.get('noteId') || '');
   const [topicId, setTopicId] = useState(searchParams.get('topicId') || '');
   const [style, setStyle] = useState(preferences.interviewStyle);
+  const [role, setRole] = useState('Software Engineer');
+  const [difficulty, setDifficulty] = useState(preferences.difficulty ?? 'medium');
   const [questionCount, setQuestionCount] = useState(String(preferences.questionCount));
   const [formError, setFormError] = useState(null);
 
@@ -68,6 +70,8 @@ export default function SetupPage() {
         noteSetId: selectedNote.id,
         topicId: selectedTopic?.id || null,
         topicTitle: selectedTopic?.title ?? 'All topics',
+        role,
+        difficulty,
         style,
         questionCount: Number(questionCount),
       });
@@ -114,6 +118,10 @@ export default function SetupPage() {
           )
         ) : (
           <form ref={formRef} className="setup-form" onSubmit={submit}>
+            <div className="field">
+              <label htmlFor="target-role">Target role</label>
+              <input id="target-role" value={role} maxLength={100} onChange={(event) => setRole(event.target.value)} />
+            </div>
             <div className="field">
               <label htmlFor="note-set">Notes</label>
               <select
@@ -164,23 +172,23 @@ export default function SetupPage() {
               </select>
             </div>
 
-            <fieldset className="question-count-field">
-              <legend>Number of questions</legend>
-              <div className="question-count-options">
-                {['5', '10', '15'].map((count) => (
-                  <label key={count} className={questionCount === count ? 'count-option selected' : 'count-option'}>
-                    <input
-                      type="radio"
-                      name="question-count"
-                      value={count}
-                      checked={questionCount === count}
-                      onChange={(event) => setQuestionCount(event.target.value)}
-                    />
-                    <span>{count}</span>
-                  </label>
+            <div className="field">
+              <label htmlFor="interview-difficulty">Difficulty</label>
+              <select id="interview-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="question-count">Main questions (3–15)</label>
+              <select id="question-count" value={questionCount} onChange={(event) => setQuestionCount(event.target.value)}>
+                {Array.from({ length: 13 }, (_, index) => index + 3).map((count) => (
+                  <option key={count} value={String(count)}>{count} questions</option>
                 ))}
-              </div>
-            </fieldset>
+              </select>
+            </div>
 
             <Button className="setup-submit" type="submit" disabled={starting || notes.length === 0}>
               {starting ? 'Starting interview...' : 'Start interview'}
