@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FileCheck2, FileUp } from 'lucide-react';
 import Button from '../components/common/Button.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import ErrorBanner from '../components/common/ErrorBanner.jsx';
@@ -8,6 +9,21 @@ import PageFrame from '../components/layout/PageFrame.jsx';
 import { useInterview } from '../context/InterviewContext.jsx';
 import { useNotes } from '../context/NotesContext.jsx';
 import { usePreferences } from '../context/PreferencesContext.jsx';
+import { createNote, prepareFile } from '../api/notes.js';
+
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const SUPPORTED_UPLOAD = /\.(pdf|docx|txt|md|png|jpe?g|webp|gif)$/i;
+
+function getCreatedNoteId(response) {
+  const data = response?.data ?? response;
+  const id = data?.note?.id
+    ?? data?.note?._id
+    ?? data?.noteId
+    ?? data?.note_id
+    ?? data?.id
+    ?? data?._id;
+  return id === undefined || id === null ? null : String(id);
+}
 
 const interviewStyles = [
   { value: 'friendly_coach', label: 'Friendly Coach' },
@@ -38,11 +54,16 @@ export default function SetupPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const formRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [noteSetId, setNoteSetId] = useState(searchParams.get('noteId') || '');
   const [topicId, setTopicId] = useState(searchParams.get('topicId') || '');
   const [style, setStyle] = useState(preferences.interviewStyle);
   const [questionCount, setQuestionCount] = useState(String(preferences.questionCount));
   const [formError, setFormError] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [preparingFile, setPreparingFile] = useState(false);
+  const [preparedFile, setPreparedFile] = useState(null);
+  const [retryFileUpload, setRetryFileUpload] = useState(false);
 
   useEffect(() => {
     if (notes.length > 0 && !notes.some((note) => String(note.id) === noteSetId)) {
@@ -54,9 +75,61 @@ export default function SetupPage() {
   const topics = useMemo(() => getTopics(selectedNote), [selectedNote]);
   const selectedTopic = topics.find((topic) => String(topic.id || topic.title) === topicId);
 
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    setSelectedFile(file);
+    setPreparedFile(null);
+    setRetryFileUpload(false);
+    setFormError(null);
+    if (!file) return;
+    if (!SUPPORTED_UPLOAD.test(file.name)) {
+      setFormError(new Error('Choose a PDF, DOCX, TXT, Markdown, PNG, JPG, JPEG, WEBP, or GIF file.'));
+      return;
+    }
+    if (file.size === 0) {
+      setFormError(new Error('This file is empty. Choose a file that contains your study material.'));
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setFormError(new Error('Choose a file that is 20 MB or smaller.'));
+      return;
+    }
+
+    setPreparingFile(true);
+    try {
+      const prepared = await prepareFile(file);
+      if (typeof prepared?.text !== 'string' || !prepared.text.trim()) {
+        throw new Error('The server did not return readable text from this file.');
+      }
+      const savedNote = await createNote(prepared.text);
+      const noteId = getCreatedNoteId(savedNote);
+      const refreshed = await refreshNotes();
+      if (!refreshed) {
+        throw new Error('Questions were prepared, but your notes could not be refreshed. Please retry.');
+      }
+      if (!noteId) {
+        throw new Error('Questions were prepared, but the server did not return the saved note ID.');
+      }
+      setNoteSetId(noteId);
+      setTopicId('');
+      setPreparedFile({
+        title: prepared.title || file.name,
+        questionCount: prepared.questionCount,
+        topicCount: Array.isArray(prepared.topics) ? prepared.topics.length : null,
+      });
+    } catch (requestError) {
+      setRetryFileUpload(true);
+      setFormError(requestError);
+    } finally {
+      setPreparingFile(false);
+    }
+  }
+
   async function submit(event) {
     event.preventDefault();
     setFormError(null);
+    setRetryFileUpload(false);
     if (!selectedNote || selectedNote.id === undefined || selectedNote.id === null) {
       setFormError(new Error('Choose a note set before starting an interview.'));
       return;
@@ -95,10 +168,49 @@ export default function SetupPage() {
           <ErrorBanner
             error={formError}
             onRetry={formError.code === 'BACKEND_UNREACHABLE'
-              ? () => formRef.current?.requestSubmit()
+              ? () => (retryFileUpload && selectedFile
+                ? fileInputRef.current?.click()
+                : formRef.current?.requestSubmit())
               : undefined}
           />
         )}
+        <section className="setup-upload" aria-labelledby="setup-upload-title">
+          <div className="setup-upload-copy">
+            <span className="setup-upload-icon" aria-hidden="true">
+              {preparedFile ? <FileCheck2 size={22} /> : <FileUp size={22} />}
+            </span>
+            <div>
+              <h2 id="setup-upload-title">Prepare an interview from a file</h2>
+              <p>Upload a PDF, document, or image. We’ll extract the material and prepare questions before you begin.</p>
+            </div>
+          </div>
+          <input
+            ref={fileInputRef}
+            className="visually-hidden"
+            type="file"
+            accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleFileChange}
+            aria-label="Choose a PDF, document, or image"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={preparingFile}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {preparingFile ? 'Preparing questions...' : selectedFile ? 'Choose a different file' : 'Upload PDF, image, or document'}
+          </Button>
+          {selectedFile && <p className="setup-upload-file">{selectedFile.name}</p>}
+          {preparedFile && (
+            <p className="setup-upload-success" role="status" aria-live="polite">
+              Prepared up to {preparedFile.questionCount} questions
+              {preparedFile.topicCount ? ` across ${preparedFile.topicCount} topics` : ''}.
+              Choose how many to practice and start when you’re ready.
+            </p>
+          )}
+          <p className="field-hint">PDF, DOCX, TXT, Markdown, PNG, JPG, WEBP, or GIF - up to 20 MB</p>
+        </section>
+
         {notes.length === 0 ? (
           notesError ? (
             <section className="setup-notes-error">
@@ -106,9 +218,9 @@ export default function SetupPage() {
             </section>
           ) : (
             <EmptyState
-              title="Import notes before you practice"
-              description="Choose a study guide or paste your notes to build an interview session."
-              actionLabel="Import notes"
+              title="Upload a file or import notes"
+              description="Choose a PDF, image, or document above, or import notes manually."
+              actionLabel="Import notes manually"
               actionTo="/notes/new"
             />
           )
@@ -182,8 +294,8 @@ export default function SetupPage() {
               </div>
             </fieldset>
 
-            <Button className="setup-submit" type="submit" disabled={starting || notes.length === 0}>
-              {starting ? 'Starting interview...' : 'Start interview'}
+            <Button className="setup-submit" type="submit" disabled={starting || preparingFile || notes.length === 0}>
+              {starting ? 'Starting interview...' : preparedFile ? 'I’m ready — start interview' : 'Start interview'}
             </Button>
           </form>
         )}

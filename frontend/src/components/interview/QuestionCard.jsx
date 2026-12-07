@@ -1,4 +1,6 @@
-export default function QuestionCard({ question }) {
+import QuestionAudioControls from './QuestionAudioControls.jsx';
+
+export default function QuestionCard({ question, disabled = false }) {
   const text = typeof question === 'string'
     ? question
     : question?.text ?? question?.question_text;
@@ -13,6 +15,7 @@ export default function QuestionCard({ question }) {
         {type && <span className="question-type">{type.replaceAll('_', ' ')}</span>}
       </div>
       <h2 id="question-title">{text || 'The next question is loading...'}</h2>
+      {text && <QuestionAudioControls key={text} text={text} disabled={disabled} />}
     </section>
   );
 }

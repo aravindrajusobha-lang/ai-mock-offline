@@ -133,6 +133,11 @@ export default function AuthPage({ mode }) {
             autoComplete={isRegister ? 'new-password' : 'current-password'}
             required
           />
+          {!isRegister && (
+            <Link className="auth-forgot-link" to="/forgot-password">
+              Forgot password?
+            </Link>
+          )}
           <Button className="auth-submit" type="submit" disabled={submitting}>
             {submitting
               ? (isRegister ? 'Creating account...' : 'Signing in...')

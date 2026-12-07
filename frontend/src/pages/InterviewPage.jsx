@@ -95,7 +95,9 @@ export default function InterviewPage() {
 
   const data = activeInterview?.id === id ? activeInterview.data : null;
   const question = getCurrentQuestion(data);
-  const currentQuestionKey = question?.id ?? question?._id ?? question?.text ?? null;
+  const currentQuestionKey = typeof question === 'string'
+    ? question
+    : question?.id ?? question?._id ?? question?.text ?? question?.question_text ?? null;
   const progress = useMemo(() => getProgress(data), [data]);
   const nextHintLevel = getNextHintLevel(data, localHintLevel);
   const interactionBusy = busy || loading;
@@ -260,7 +262,7 @@ export default function InterviewPage() {
         </div>
 
         {error && <ErrorBanner error={error} onRetry={retryLoad} />}
-        <QuestionCard question={question} />
+        <QuestionCard key={currentQuestionKey} question={question} disabled={interactionBusy} />
         {hintText && (
           <div className="hint-response" role="status" aria-live="polite">
             <span className="hint-response-label">Hint</span>
@@ -275,6 +277,7 @@ export default function InterviewPage() {
           inputRef={answerRef}
           onAnswerChange={setAnswer}
           onSubmit={handleAnswerSubmit}
+          questionKey={currentQuestionKey}
           submitting={interactionBusy}
         />
         <div className="interview-actions">

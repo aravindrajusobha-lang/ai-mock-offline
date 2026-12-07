@@ -11,6 +11,7 @@ import ReportPage from './pages/ReportPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
 import ProgressPage from './pages/ProgressPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import PasswordResetPage from './pages/PasswordResetPage.jsx';
 import AdminRoute from './routes/AdminRoute.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 
@@ -19,6 +20,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/forgot-password" element={<PasswordResetPage mode="request" />} />
+      <Route path="/reset-password" element={<PasswordResetPage mode="reset" />} />
       <Route path="/" element={<HomePage />} />
       <Route path="/app" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route

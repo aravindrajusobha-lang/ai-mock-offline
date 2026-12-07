@@ -5,5 +5,7 @@ export { generateFeedback } from './feedback/generator.js';
 export { buildPerformanceReport } from './performance/report.js';
 export { selectNextQuestion, createFollowUp } from './interviews/assistant.js';
 export { prepareFromResume } from './resume/preparation.js';
+export { FilePreparationError, prepareUploadedFile } from './files/prepare.js';
+export { SpeechServiceError, synthesizeSpeech } from './audio/speech.js';
 export { getModelStatus, generateWithLocalModel, isLocalModelRunnerConfigured } from './models/manager.js';
 export { createAiRouter } from './router.js';

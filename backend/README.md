@@ -32,6 +32,13 @@ npm start -- --open
 | `TALKREADY_DATA_DIR` | Directory where `talkready.db` lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` |
 | `TALKREADY_STATIC_DIR` | Optional folder for static assets (served after `/api`) | (none) |
 | `TALKREADY_ALLOW_LAN` | Set via `--allow-lan` CLI flag to bind non‑loopback hosts | `false` |
+| `OPENAI_API_KEY` | Server-side key used to generate spoken interview questions | (optional) |
+
+When `OPENAI_API_KEY` is configured:
+- `POST /api/ai/audio/speech` accepts `{ "text": "..." }` and returns MP3 audio for the interview question.
+- `POST /api/ai/files/prepare` accepts a multipart `file` field (PDF, DOCX, TXT, Markdown, PNG, JPG/JPEG, WEBP, or GIF; up to 20 MB), extracts study text, and prepares questions.
+
+The key must only be configured in the backend environment; it is not exposed to the frontend.
 
 ## Scripts
 - `npm start` – run production server

@@ -8,6 +8,8 @@ import { buildPerformanceReport } from '../src/performance/report.js';
 import { selectNextQuestion, createFollowUp } from '../src/interviews/assistant.js';
 import { prepareFromResume } from '../src/resume/preparation.js';
 import { getModelStatus, generateWithLocalModel } from '../src/models/manager.js';
+import { synthesizeSpeech } from '../src/audio/speech.js';
+import { prepareUploadedFile } from '../src/files/prepare.js';
 
 test('notes preserve headings and stable source chunk IDs', () => {
   const input = '# SQL\n\nSQL is a language for querying relational databases. It retrieves data from tables.';
@@ -90,4 +92,80 @@ test('local model manager checks only loopback and never downloads missing model
   assert.equal(answer.content, 'local response');
   assert.ok(calls.every(url => url.startsWith('http://127.0.0.1:11434/')));
   await assert.rejects(() => getModelStatus({ baseUrl: 'https://example.com', fetchImpl }), /loopback/i);
+});
+
+test('OpenAI speech generation validates question text and returns MP3 audio', async () => {
+  const requests = [];
+  const audioBytes = Buffer.from([0x49, 0x44, 0x33]);
+  const fetchImpl = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, arrayBuffer: async () => audioBytes };
+  };
+
+  const audio = await synthesizeSpeech({
+    text: '  Tell me about a project.  ',
+    apiKey: 'server-secret',
+    fetchImpl,
+  });
+  assert.deepEqual(audio, audioBytes);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, 'https://api.openai.com/v1/audio/speech');
+  assert.equal(requests[0].options.headers.authorization, 'Bearer server-secret');
+  assert.deepEqual(JSON.parse(requests[0].options.body), {
+    model: 'gpt-4o-mini-tts',
+    voice: 'alloy',
+    input: 'Tell me about a project.',
+    response_format: 'mp3',
+  });
+  await assert.rejects(() => synthesizeSpeech({ text: ' ' }), /non-empty string/i);
+  await assert.rejects(
+    () => synthesizeSpeech({ text: 'x'.repeat(4097), apiKey: 'server-secret', fetchImpl }),
+    /4096 characters/i,
+  );
+  await assert.rejects(
+    () => synthesizeSpeech({ text: 'Valid text', apiKey: '', fetchImpl }),
+    error => error.status === 503 && error.code === 'OPENAI_NOT_CONFIGURED',
+  );
+});
+
+test('OpenAI file preparation extracts image text and prepares grounded questions', async () => {
+  const calls = [];
+  const prepared = await prepareUploadedFile({
+    file: {
+      originalname: 'database-notes.png',
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+    },
+    apiKey: 'server-secret',
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return {
+        ok: true,
+        json: async () => ({
+          output: [{
+            content: [{
+              type: 'output_text',
+              text: '# Databases\n\nA database stores structured information. Tables organize records into rows and columns.',
+            }],
+          }],
+        }),
+      };
+    },
+  });
+  assert.equal(prepared.title, 'database-notes');
+  assert.equal(prepared.topics[0], 'Databases');
+  assert.ok(prepared.questionCount > 0);
+  assert.match(prepared.text, /Tables organize records/);
+  const payload = JSON.parse(calls[0].options.body);
+  assert.equal(calls[0].url, 'https://api.openai.com/v1/responses');
+  assert.equal(payload.model, 'gpt-4.1-mini');
+  assert.equal(payload.input[0].content[1].type, 'input_image');
+  assert.match(payload.input[0].content[1].image_url, /^data:image\/png;base64,/);
+  await assert.rejects(
+    () => prepareUploadedFile({ file: { originalname: 'script.exe', buffer: Buffer.from('x') }, apiKey: 'server-secret' }),
+    /supported files/i,
+  );
+  await assert.rejects(
+    () => prepareUploadedFile({ file: { originalname: 'empty.pdf', buffer: Buffer.alloc(0) }, apiKey: 'server-secret' }),
+    /empty/i,
+  );
 });

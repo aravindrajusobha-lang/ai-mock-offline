@@ -1,7 +1,9 @@
 import express from 'express';
+import multer from 'multer';
 import helmet from 'helmet';
 import { json } from 'express';
 import path from 'path';
+import { createAiRouter } from '../../aiservice/src/router.js';
 import { createHealthRouter } from './routes/health.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createNotesRouter } from './routes/notes.js';
@@ -54,6 +56,11 @@ export function createApp({ db, config }) {
   apiRouter.use('/notes', createNotesRouter());
   apiRouter.use('/interviews', createInterviewsRouter());
   apiRouter.use('/reports', createReportsRouter());
+  const aiUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+  });
+  apiRouter.use('/ai', createAiRouter(express, { upload: aiUpload }));
   // unknown API routes -> 404 JSON
   apiRouter.use((req, res, next) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found' } });

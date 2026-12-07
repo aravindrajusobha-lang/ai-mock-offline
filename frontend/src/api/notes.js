@@ -20,6 +20,15 @@ export function uploadNote(file) {
   });
 }
 
+export function prepareFile(file) {
+  const formData = new FormData();
+  formData.set('file', file);
+  return apiRequest('/api/ai/files/prepare', {
+    method: 'POST',
+    body: formData,
+  });
+}
+
 export function deleteNote(id) {
   return apiRequest(`/api/notes/${encodeURIComponent(id)}`, {
     method: 'DELETE',

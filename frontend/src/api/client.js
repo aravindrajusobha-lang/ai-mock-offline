@@ -80,7 +80,13 @@ async function readResponse(response) {
   }
 }
 
-export async function apiRequest(path, { method = 'GET', body, headers = {}, signal } = {}) {
+export async function apiRequest(path, {
+  method = 'GET',
+  body,
+  headers = {},
+  signal,
+  responseType = 'json',
+} = {}) {
   if (typeof path !== 'string' || !path.startsWith('/api/')) {
     throw new TypeError('API paths must be relative and start with /api/.');
   }
@@ -109,7 +115,9 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
     throw cause;
   }
 
-  const payload = await readResponse(response);
+  const payload = response.ok && responseType === 'blob'
+    ? await response.blob()
+    : await readResponse(response);
   if (!response.ok) {
     const errorPayload = payload?.error ?? payload;
     if (errorPayload?.code === 'BACKEND_UNREACHABLE') {
@@ -125,5 +133,5 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
     );
   }
 
-  return normalizeIds(payload);
+  return responseType === 'blob' ? payload : normalizeIds(payload);
 }
