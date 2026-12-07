@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
   absolute_expires_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_recovery_codes (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
 CREATE TABLE IF NOT EXISTS note_sets (
   id INTEGER PRIMARY KEY,
   owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,

@@ -7,6 +7,9 @@ import { createAuthRouter } from './routes/auth.js';
 import { createNotesRouter } from './routes/notes.js';
 import { createInterviewsRouter } from './routes/interviews.js';
 import { createReportsRouter } from './routes/reports.js';
+import { createHistoryRouter, createProgressRouter } from './routes/history.js';
+import { createDataRouter } from './routes/data.js';
+import { createAdminRouter } from './routes/admin.js';
 import { hostGuard } from './middleware/hostGuard.js';
 import { originGuard } from './middleware/originGuard.js';
 import { errorHandler } from './middleware/errors.js';
@@ -54,6 +57,10 @@ export function createApp({ db, config }) {
   apiRouter.use('/notes', createNotesRouter());
   apiRouter.use('/interviews', createInterviewsRouter());
   apiRouter.use('/reports', createReportsRouter());
+  apiRouter.use('/history', createHistoryRouter());
+  apiRouter.use('/progress', createProgressRouter());
+  apiRouter.use('/data', createDataRouter());
+  apiRouter.use('/admin', createAdminRouter());
   // unknown API routes -> 404 JSON
   apiRouter.use((req, res, next) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found' } });
