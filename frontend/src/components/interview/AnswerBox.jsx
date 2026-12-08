@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Mic, MicOff } from 'lucide-react';
 
 const speechRecognitionSupported = typeof window !== 'undefined'
   && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -32,7 +33,7 @@ export default function AnswerBox({
   const [interimTranscript, setInterimTranscript] = useState('');
   const [voiceMessage, setVoiceMessage] = useState(
     speechRecognitionSupported
-      ? ''
+      ? 'Browser speech recognition may use an online service; offline support depends on your browser.'
       : 'Speech recognition is not supported in this browser. You can still type your answer.',
   );
   const [voiceMessageIsError, setVoiceMessageIsError] = useState(!speechRecognitionSupported);
@@ -63,7 +64,7 @@ export default function AnswerBox({
 
   useEffect(() => {
     setVoiceMessage(speechRecognitionSupported
-      ? ''
+      ? 'Browser speech recognition may use an online service; offline support depends on your browser.'
       : 'Speech recognition is not supported in this browser. You can still type your answer.');
     setVoiceMessageIsError(!speechRecognitionSupported);
     setInterimTranscript('');
@@ -168,7 +169,9 @@ export default function AnswerBox({
           type="button"
           onClick={recording ? () => stopRecognition() : startRecognition}
           disabled={disabled || !speechRecognitionSupported}
+          aria-pressed={recording}
         >
+          {recording ? <MicOff size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}
           {recording ? 'Stop recording' : 'Answer by voice'}
         </button>
         <p

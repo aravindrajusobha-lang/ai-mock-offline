@@ -1,78 +1,34 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pause, Play, Square, Volume2 } from 'lucide-react';
+import useSpeech from '../../hooks/useSpeech.js';
 
 export default function QuestionAudioControls({ text, disabled = false }) {
-  const [speaking, setSpeaking] = useState(false);
-  const [message, setMessage] = useState('');
-  const [messageIsError, setMessageIsError] = useState(false);
-  const utteranceRef = useRef(null);
-
-  const stopSpeech = useCallback((showMessage = true) => {
-    if (!utteranceRef.current) {
-      return;
-    }
-    utteranceRef.current = null;
-    window.speechSynthesis.cancel();
-    setSpeaking(false);
-    if (showMessage) {
-      setMessage('Playback stopped.');
-      setMessageIsError(false);
-    }
-  }, []);
-
-  useEffect(() => () => stopSpeech(false), [stopSpeech, text]);
-
-  useEffect(() => {
-    if (disabled) {
-      stopSpeech();
-    }
-  }, [disabled, stopSpeech]);
-
-  function handlePlayback() {
-    if (speaking) {
-      stopSpeech();
-      return;
-    }
-
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      setMessage('Text-to-speech is not supported in this browser.');
-      setMessageIsError(true);
-      return;
-    }
-
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    utteranceRef.current = utterance;
-    utterance.onend = () => {
-      if (utteranceRef.current !== utterance) return;
-      utteranceRef.current = null;
-      setSpeaking(false);
-      setMessage('Playback finished.');
-      setMessageIsError(false);
-    };
-    utterance.onerror = () => {
-      if (utteranceRef.current !== utterance) return;
-      utteranceRef.current = null;
-      setSpeaking(false);
-      setMessage('Could not play the question aloud. You can read it on screen.');
-      setMessageIsError(true);
-    };
-
-    setMessage('Speaking question aloud.');
-    setMessageIsError(false);
-    setSpeaking(true);
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  }
+  const {
+    canSpeak,
+    message,
+    messageIsError,
+    pause,
+    playbackState,
+    resume,
+    speak,
+    stop,
+  } = useSpeech({ text, autoPlay: true, disabled });
 
   return (
     <div className="question-audio-controls">
-      <button
-        className="button button-text"
-        type="button"
-        onClick={handlePlayback}
-        disabled={disabled}
-      >
-        {speaking ? 'Stop playback' : 'Read question aloud'}
-      </button>
+      <div className="question-audio-buttons" role="group" aria-label="Question voice controls">
+        <button className="button button-text" type="button" onClick={() => speak(text)} disabled={disabled || !canSpeak}>
+          <Volume2 size={17} aria-hidden="true" /> Replay question
+        </button>
+        <button className="button button-text" type="button" onClick={pause} disabled={disabled || playbackState !== 'speaking'}>
+          <Pause size={16} aria-hidden="true" /> Pause
+        </button>
+        <button className="button button-text" type="button" onClick={resume} disabled={disabled || playbackState !== 'paused'}>
+          <Play size={16} aria-hidden="true" /> Resume
+        </button>
+        <button className="button button-text" type="button" onClick={() => stop()} disabled={disabled || playbackState === 'idle'}>
+          <Square size={15} aria-hidden="true" /> Stop
+        </button>
+      </div>
       {message && (
         <p
           className={`voice-control-status${messageIsError ? ' voice-control-status-error' : ''}`}

@@ -666,6 +666,19 @@ a.home-card:hover {
   margin-top: 1.25rem;
 }
 
+.question-audio-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.question-audio-buttons .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .question-audio-controls audio {
   width: min(100%, 28rem);
 }
