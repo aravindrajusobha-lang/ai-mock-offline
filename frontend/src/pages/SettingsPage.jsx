@@ -85,7 +85,7 @@ export default function SettingsPage() {
       navigate('/login', {
         replace: true,
         state: {
-          notice: 'Your AI Mock Interview data has been deleted.',
+          notice: 'Your IntelliMock data has been deleted.',
           warning: preferenceResetError
             ? 'The server data was deleted, but local preferences could not be reset.'
             : null,
@@ -99,7 +99,7 @@ export default function SettingsPage() {
   }
 
   function confirmDelete() {
-    if (window.confirm('Delete all AI Mock Interview notes and practice data? This cannot be undone.')) {
+    if (window.confirm('Delete all IntelliMock notes and practice data? This cannot be undone.')) {
       void executeDelete();
     }
   }
@@ -107,7 +107,7 @@ export default function SettingsPage() {
   return (
     <PageFrame>
       <section className="settings-page" aria-labelledby="settings-title">
-        <p className="eyebrow">Make AI Mock Interview yours</p>
+        <p className="eyebrow">Make IntelliMock yours</p>
         <h1 id="settings-title">Settings</h1>
         <p className="welcome-copy">Choose defaults for new practice sessions.</p>
 
@@ -167,7 +167,7 @@ export default function SettingsPage() {
             <p className="eyebrow">Destructive action</p>
             <h2 id="delete-data-title">Delete all data</h2>
             <p>
-              Remove your notes, interview sessions, and reports from AI Mock Interview.
+              Remove your notes, interview sessions, and reports from IntelliMock.
               This action cannot be undone.
             </p>
           </div>

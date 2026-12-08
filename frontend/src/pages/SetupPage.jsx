@@ -91,7 +91,7 @@ export default function SetupPage() {
         <p className="eyebrow">Interview setup</p>
         <h1 id="setup-title">Choose what to practice</h1>
         <p className="welcome-copy">
-          Set the pace and focus. AI Mock Interview will guide you through each answer.
+          Set the pace and focus. IntelliMock will guide you through each answer.
         </p>
 
         {notesError && notes.length > 0 && <ErrorBanner error={notesError} onRetry={refreshNotes} />}

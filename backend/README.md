@@ -1,7 +1,7 @@
-# TalkReady Backend
+# IntelliMock Backend
 
 ## Overview
-This repo contains the **local** backend for TalkReady – a mock‑interview app that runs offline on a Windows laptop. It is built with Node.js (ESM), Express 5, and SQLite (better‑sqlite3).
+This repo contains the **local** backend for IntelliMock – a mock‑interview app that runs offline on a Windows laptop. It is built with Node.js (ESM), Express 5, and SQLite (better‑sqlite3).
 
 ## Prerequisites
 - Node.js **>=24** (LTS)
@@ -27,11 +27,17 @@ npm start -- --open
 ## Environment variables
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `TALKREADY_HOST` | Host to bind (loopback only unless `--allow-lan`) | `127.0.0.1` |
-| `TALKREADY_PORT` | TCP port (0 = random for tests) | `3737` |
-| `TALKREADY_DATA_DIR` | Directory where `talkready.db` lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` |
-| `TALKREADY_STATIC_DIR` | Optional folder for static assets (served after `/api`) | (none) |
-| `TALKREADY_ALLOW_LAN` | Set via `--allow-lan` CLI flag to bind non‑loopback hosts | `false` |
+| `INTELLIMOCK_HOST` | Host to bind (loopback only unless `--allow-lan`) | `127.0.0.1` |
+| `INTELLIMOCK_PORT` | TCP port (0 = random for tests) | `3737` |
+| `INTELLIMOCK_DATA_DIR` | Directory where the local `talkready.db` database lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` (legacy default retained for existing data) |
+| `INTELLIMOCK_STATIC_DIR` | Optional folder for static assets (served after `/api`) | (none) |
+| `INTELLIMOCK_MODEL_PROVIDER` | Optional interview wording provider: `ollama` or `gemini` | `ollama` |
+| `INTELLIMOCK_LOCAL_MODEL` | Installed Ollama model to use (for example, `qwen3:8b`) | First installed local model |
+| `INTELLIMOCK_LOCAL_MODEL_URL` | Ollama HTTP URL; must use loopback | `http://127.0.0.1:11434` |
+| `GEMINI_API_KEY` | Server-side Google Gemini API key; required when provider is `gemini` | (unset) |
+| `INTELLIMOCK_GEMINI_MODEL` | Gemini model name | `gemini-2.5-flash` |
+
+Use the `--allow-lan` CLI flag (not an environment variable) to allow non-loopback binding.
 
 ## Scripts
 - `npm start` – run production server

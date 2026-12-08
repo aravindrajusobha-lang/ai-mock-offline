@@ -6,8 +6,8 @@ import {
   evaluateAnswer,
   generateFeedback,
   generateQuestions,
-  generateWithLocalModel,
-  getModelStatus,
+  generateWithConfiguredModel,
+  getConfiguredModelStatus,
   parseNotes,
   prepareFromResume,
   selectNextQuestion,
@@ -37,9 +37,9 @@ async function readJson(request) {
 
 async function route(method, path, body) {
   if (method === 'GET' && path === '/health') {
-    return { status: 'ok', mode: 'offline-template', modelRunner: await getModelStatus() };
+    return { status: 'ok', mode: 'offline-template', modelRunner: await getConfiguredModelStatus() };
   }
-  if (method === 'GET' && path === '/models') return getModelStatus();
+  if (method === 'GET' && path === '/models') return getConfiguredModelStatus();
   if (method !== 'POST') return null;
 
   switch (path) {
@@ -51,7 +51,7 @@ async function route(method, path, body) {
     case '/interviews/follow-up': return createFollowUp(body);
     case '/performance/report': return buildPerformanceReport(body.answers ?? []);
     case '/resume/prepare': return prepareFromResume(body);
-    case '/models/generate': return generateWithLocalModel(body);
+    case '/models/generate': return generateWithConfiguredModel(body);
     default: return null;
   }
 }
@@ -79,6 +79,6 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   createServer().listen(port, host, () => {
-    console.log(`TalkReady AI service listening at http://${host}:${port}`);
+    console.log(`IntelliMock AI service listening at http://${host}:${port}`);
   });
 }

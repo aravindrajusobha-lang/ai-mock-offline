@@ -18,20 +18,20 @@ function readStoredPreferences() {
     }
     const parsed = JSON.parse(stored);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('Saved AI Mock Interview preferences must be an object.');
+      throw new Error('Saved IntelliMock preferences must be an object.');
     }
     const valid = ALLOWED_STYLES.includes(parsed.interviewStyle)
       && ALLOWED_QUESTION_COUNTS.includes(parsed.questionCount)
       && (parsed.difficulty === undefined || ALLOWED_DIFFICULTIES.includes(parsed.difficulty));
     if (!valid) {
-      throw new Error('Saved AI Mock Interview preferences contain unsupported values.');
+      throw new Error('Saved IntelliMock preferences contain unsupported values.');
     }
     return { preferences: { ...DEFAULT_PREFERENCES, ...parsed }, error: null };
   } catch (error) {
     return {
       preferences: DEFAULT_PREFERENCES,
       error: error instanceof SyntaxError
-        ? new Error('Saved AI Mock Interview preferences could not be read. Save preferences to replace them.')
+        ? new Error('Saved IntelliMock preferences could not be read. Save preferences to replace them.')
         : error,
     };
   }

@@ -31,7 +31,7 @@ export function extractNotes(response) {
     ? response
     : response?.notes ?? response?.data?.notes ?? response?.data;
   if (!Array.isArray(notes)) {
-    throw new TypeError('The AI Mock Interview server returned an invalid notes list.');
+    throw new TypeError('The IntelliMock server returned an invalid notes list.');
   }
   return notes;
 }

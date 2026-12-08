@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { generateQuestions } from '../../../aiservice/src/questions/generator.js';
 import { evaluateAnswer } from '../../../aiservice/src/answers/evaluator.js';
-import { generateWithLocalModel, getModelStatus } from '../../../aiservice/src/models/manager.js';
+import { generateWithConfiguredModel, getConfiguredModelStatus } from '../../../aiservice/src/models/manager.js';
 
 const QUESTION_LIMITS = { min: 3, max: 15, default: 8 };
 const MAX_FOLLOW_UPS = 2;
@@ -61,7 +61,13 @@ function parseJson(value, fallback = []) {
   try {
     const parsed = JSON.parse(value ?? '[]');
     return Array.isArray(parsed) ? parsed : fallback;
-  } catch { return fallback; }
+  } catch (error) {
+    console.warn(
+      'Optional AI wording failed; using deterministic wording:',
+      error instanceof Error ? error.message : 'Unknown provider error.',
+    );
+    return fallback;
+  }
 }
 
 export function classifyAnswer(answer, question = {}) {
@@ -154,13 +160,15 @@ function createReaction(kind, answer) {
   return choices[digest % choices.length];
 }
 
-async function optionalLocalWording({ fallback, answer, nextQuestion, role, difficulty }) {
+async function optionalModelWording({ fallback, answer, nextQuestion, role, difficulty }) {
   try {
-    const status = await getModelStatus({ timeoutMs: 400 });
+    const status = await getConfiguredModelStatus({ timeoutMs: 400 });
     if (!status.available || !status.models.length) return fallback;
-    const configured = process.env.TALKREADY_LOCAL_MODEL?.trim();
-    const model = configured || status.models[0].name;
-    const result = await generateWithLocalModel({
+    const model = status.provider === 'gemini'
+      ? status.models[0].name
+      : process.env.INTELLIMOCK_LOCAL_MODEL?.trim() || status.models[0].name;
+    const result = await generateWithConfiguredModel({
+      provider: status.provider,
       model,
       timeoutMs: 5000,
       messages: [
@@ -426,7 +434,7 @@ export function createInterviewEngine(db) {
         if (!session.retry_used) {
           const followup = buildFollowUp({ answer, question: current.question_text, reason: 'dont_know', followupNumber: (session.followups_used ?? 0) + 1, hint: parseJson(current.hints_json)[0] });
           const reaction = createReaction('dont_know', answer);
-          const spoken = await optionalLocalWording({ fallback: reaction, answer, nextQuestion: followup, role: session.role_title, difficulty: session.difficulty });
+          const spoken = await optionalModelWording({ fallback: reaction, answer, nextQuestion: followup, role: session.role_title, difficulty: session.difficulty });
           db.prepare(`UPDATE interview_sessions SET stage = 'FOLLOW_UPS', active_prompt = ?, active_prompt_kind = 'follow_up',
             retry_used = 1, followups_used = followups_used + 1, silence_prompted = 0 WHERE id = ?`).run(followup, session.id);
           saveTurn(db, session.id, 'FOLLOW_UPS', 'interviewer', `${spoken} ${followup}`, current.position);
@@ -444,14 +452,14 @@ export function createInterviewEngine(db) {
         const reason = answerClass.kind;
         const followup = buildFollowUp({ answer, question: current.question_text, reason, followupNumber: session.followups_used + 1 });
         const reaction = createReaction(answerClass.kind === 'unclear' ? 'unclear' : 'probe', answer);
-        const spoken = await optionalLocalWording({ fallback: reaction, answer, nextQuestion: followup, role: session.role_title, difficulty: session.difficulty });
+        const spoken = await optionalModelWording({ fallback: reaction, answer, nextQuestion: followup, role: session.role_title, difficulty: session.difficulty });
         db.prepare(`UPDATE interview_sessions SET stage = 'FOLLOW_UPS', active_prompt = ?, active_prompt_kind = 'follow_up',
           followups_used = followups_used + 1, retry_used = 0, silence_prompted = 0 WHERE id = ?`).run(followup, session.id);
         saveTurn(db, session.id, 'FOLLOW_UPS', 'interviewer', `${spoken} ${followup}`, current.position);
         return payload(readSession(db, session.id, userId), spoken);
       }
       const reaction = createReaction(answerClass.kind === 'solid' ? 'solid' : 'probe', answer);
-      const spoken = await optionalLocalWording({ fallback: reaction, answer, nextQuestion: '', role: session.role_title, difficulty: session.difficulty });
+      const spoken = await optionalModelWording({ fallback: reaction, answer, nextQuestion: '', role: session.role_title, difficulty: session.difficulty });
       return advanceMainQuestion(session, current, combinedAnswer, userId, spoken);
     }
 

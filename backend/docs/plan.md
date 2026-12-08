@@ -1,7 +1,7 @@
-# TalkReady Backend Development Plan
+# IntelliMock Backend Development Plan
 
 ## Overview
-This document records the step‑by‑step plan for implementing the TalkReady local backend (Node.js + Express 5 + SQLite) according to the specification provided.  It will be updated as we progress through the required phases.
+This document records implementation decisions for the IntelliMock local backend (Node.js + Express 5 + SQLite). Environment variables use the `INTELLIMOCK_` prefix; legacy local data paths and auth storage identifiers are retained for compatibility.
 
 ## Phase 0 – Scaffold, Config, DB, Core Middleware
 | Item | Decision / Simplification | Reason |
@@ -12,9 +12,9 @@ This document records the step‑by‑step plan for implementing the TalkReady l
 | **SQLite driver** | `better-sqlite3@9.4.3` (latest at time of writing) | Synchronous, no ORM, meets requirement.
 | **Pragmas** | `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL` set on every DB open. | Spec requirement.
 | **Default data directory** | On Windows: `%LOCALAPPDATA%\TalkReady`; otherwise `./data` (relative to project root). | Matches spec; path built with `path.join`.
-| **Host binding** | `TALKREADY_HOST` env var, default `127.0.0.1`. Reject non‑loopback unless `--allow-lan` flag present. | Spec.
-| **Port handling** | `TALKREADY_PORT` env var, default `3737`. If port is in use, exit with error. Port `0` allowed for tests; we read the actual port from the listening event.
-| **Static files** | If `TALKREADY_STATIC_DIR` points to an existing folder, serve it with `express.static` after the `/api` router, and add a fallback that returns `index.html` for non‑API GET requests.
+| **Host binding** | `INTELLIMOCK_HOST` env var, default `127.0.0.1`. Reject non‑loopback unless `--allow-lan` flag present. | Spec.
+| **Port handling** | `INTELLIMOCK_PORT` env var, default `3737`. If port is in use, exit with error. Port `0` allowed for tests; we read the actual port from the listening event.
+| **Static files** | If `INTELLIMOCK_STATIC_DIR` points to an existing folder, serve it with `express.static` after the `/api` router, and add a fallback that returns `index.html` for non‑API GET requests.
 | **Health route** | `GET /api/health` returns `{status:"ok"}`.
 | **Error format** | JSON `{ "error": { "code": "<CODE>", "message": "<msg>", "details": … } }` for all errors.
 | **Wildcard handling** | No `app.get('/*')`. Use explicit fallback middleware.

@@ -124,7 +124,7 @@ export default function AuthPage({ mode }) {
   return (
     <PageFrame>
       <section className="auth-panel" aria-labelledby="auth-title">
-        <p className="eyebrow">AI Mock Interview</p>
+        <p className="eyebrow">IntelliMock</p>
         <h1 id="auth-title">{forgotMode ? 'Reset your password' : isRegister ? 'Create your account' : 'Welcome back'}</h1>
         <p className="auth-intro">
           {forgotMode
@@ -205,7 +205,7 @@ export default function AuthPage({ mode }) {
         </form>
 
         <p className="auth-switch">
-          {forgotMode ? 'Remembered your password?' : isRegister ? 'Already have an account?' : 'New to AI Mock Interview?'}{' '}
+          {forgotMode ? 'Remembered your password?' : isRegister ? 'Already have an account?' : 'New to IntelliMock?'}{' '}
           {forgotMode ? (
             <button type="button" className="auth-inline-button" onClick={() => { setForgotMode(false); setFormError(null); }}>
               Sign in

@@ -171,9 +171,9 @@ function Reveal({ children, className = '', delay = 0 }) {
 
 function Brand({ compact = false }) {
   return (
-    <Link className={`landing-brand${compact ? ' landing-brand-compact' : ''}`} to="/" aria-label="AI Mock Interview home">
+    <Link className={`landing-brand${compact ? ' landing-brand-compact' : ''}`} to="/" aria-label="IntelliMock home">
       <span className="landing-brand-mark" aria-hidden="true"><AudioLines size={19} strokeWidth={2.4} /></span>
-      <span>AI Mock Interview</span>
+      <span>IntelliMock</span>
     </Link>
   );
 }
@@ -599,7 +599,7 @@ export default function HomePage() {
           <div className="footer-link-column"><strong>Company</strong><a href="#home">About us</a><a href="mailto:support@aimockinterview.app">Contact</a><a href="#faq">FAQs</a></div>
           <div className="footer-link-column"><strong>Your account</strong><Link to="/login">Log in</Link><Link to="/register">Create account</Link><Link to="/app">Practice workspace</Link></div>
         </div>
-        <div className="landing-container footer-bottom"><span>© {new Date().getFullYear()} AI Mock Interview. Made for your next step.</span><div><a href="mailto:support@aimockinterview.app?subject=Privacy%20policy">Privacy policy</a><a href="mailto:support@aimockinterview.app?subject=Terms%20and%20conditions">Terms &amp; conditions</a></div></div>
+        <div className="landing-container footer-bottom"><span>© {new Date().getFullYear()} IntelliMock. Made for your next step.</span><div><a href="mailto:support@aimockinterview.app?subject=Privacy%20policy">Privacy policy</a><a href="mailto:support@aimockinterview.app?subject=Terms%20and%20conditions">Terms &amp; conditions</a></div></div>
       </footer>
     </div>
   );
