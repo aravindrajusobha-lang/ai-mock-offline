@@ -8,12 +8,16 @@ export function register(details) {
   return apiRequest('/api/auth/register', { method: 'POST', body: details });
 }
 
+export function createRecoveryCode() {
+  return apiRequest('/api/auth/recovery-code', { method: 'POST' });
+}
+
 export function requestPasswordReset(email) {
   return apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email } });
 }
 
-export function resetPassword({ token, password }) {
-  return apiRequest('/api/auth/reset-password', { method: 'POST', body: { token, password } });
+export function resetPassword(details) {
+  return apiRequest('/api/auth/reset-password', { method: 'POST', body: details });
 }
 
 export function getCurrentUser() {

@@ -1,0 +1,82 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "TalkReady: Backend",
+			"type": "process",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"--package=node@24",
+				"--",
+				"node",
+				"src/server.js"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\backend"
+			},
+			"isBackground": true,
+			"problemMatcher": {
+				"owner": "talkready-backend",
+				"pattern": {
+					"regexp": "^$",
+					"message": 0
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^",
+					"endsPattern": "^\\{\"event\":\"listening\""
+				}
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "new",
+				"group": "talkready-backend",
+				"clear": false
+			}
+		},
+		{
+			"label": "TalkReady: Frontend",
+			"type": "process",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"127.0.0.1"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\frontend"
+			},
+			"isBackground": true,
+			"problemMatcher": {
+				"owner": "talkready-frontend",
+				"pattern": {
+					"regexp": "^$",
+					"message": 0
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^",
+					"endsPattern": "Local:\\s+http://localhost:5173/"
+				}
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "new",
+				"group": "talkready-frontend",
+				"clear": false
+			}
+		},
+		{
+			"label": "TalkReady: Full stack",
+			"dependsOn": [
+				"TalkReady: Backend",
+				"TalkReady: Frontend"
+			],
+			"dependsOrder": "parallel",
+			"problemMatcher": []
+		}
+	]
+}
