@@ -1,0 +1,98 @@
+{
+  "release": "1.0.0",
+  "source_repo": "https://github.com/chisom-OOO/unbluffable",
+  "source_commit": "5db4b185d28eeee3fa89082dee6aeeca00bb115e",
+  "selection": [
+    "qe_F001",
+    "qe_F004",
+    "qe_F005",
+    "co_F001",
+    "co_F005",
+    "co_F008",
+    "ib_F002",
+    "ib_F007",
+    "ib_F009",
+    "sw_F005",
+    "sw_F020",
+    "sw_F024"
+  ],
+  "rows": 600,
+  "families": {
+    "qe_F001": 50,
+    "qe_F004": 50,
+    "qe_F005": 50,
+    "co_F001": 50,
+    "co_F005": 50,
+    "co_F008": 50,
+    "ib_F002": 50,
+    "ib_F007": 50,
+    "ib_F009": 50,
+    "sw_F005": 50,
+    "sw_F020": 50,
+    "sw_F024": 50
+  },
+  "data_sha256": "647eb45d35b303f438cf3f0ce1393dca687ef3e6d67697cc3f86b1e1000960b8",
+  "source_files": [
+    {
+      "path": "content/forge/qe_F001.json",
+      "sha256": "bec9c7af1ff5b7075d1e4fb03036fde4ef7db7a2b8f10aa4e072da84f9e3f032",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/qe_F004.json",
+      "sha256": "9e7c1a956fd474107858cfd6d1f9d124f519d7a0ba8ad584efd3b0fc050d89ef",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/qe_F005.json",
+      "sha256": "3e46ae7f8239bc6efbfcb877575a46484139af6118f8e6b18efbd55e45b8de63",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/co_F001.json",
+      "sha256": "f95d380270c22e4975837b8bfc83eb0015a26446056e0f28bc78a1abcb51ffdd",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/co_F005.json",
+      "sha256": "4b9a84214eb8170f864b1cc3e335f705d6d6b469bffd787e5d00c80e30c90a86",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/co_F008.json",
+      "sha256": "f106970ee574c452cb450e77200207d01450dbfd593e3c833fa4e82e48b33eeb",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/ib_F002.json",
+      "sha256": "f8ece5b47a0503404f0f3e8330378578818bd5a7594b5f4fa1b3b246b9954329",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/ib_F007.json",
+      "sha256": "3e5489b3d5e89164eb4f4c794a6b321e9596e686865ff728484477bfcd7881f5",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/ib_F009.json",
+      "sha256": "a7c6754978628c0428b277d7ed5e0ef039acfdd863bcc0312eeb0609e3f47e56",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/sw_F005.json",
+      "sha256": "5c490f25db359faffa3f3a230a3d7e147e374555d97c70c95b978e8c2a1d48dd",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/sw_F020.json",
+      "sha256": "03145fbababe912fa43601a3691caedf939c02deb31849c73d80e955242fec6d",
+      "variants": 50
+    },
+    {
+      "path": "content/forge/sw_F024.json",
+      "sha256": "fcb5c0802eff33056d7a41a4ae9547008c27da3706036bdf75a61b7ff39dc5e5",
+      "variants": 50
+    }
+  ],
+  "split_policy": "Single corpus; no train/test split. Group by family_id for any future split."
+}

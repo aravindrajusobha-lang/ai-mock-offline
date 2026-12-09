@@ -1,6 +1,6 @@
 # IntelliMock AI service (Node.js)
 
-This folder contains the offline-first AI processing modules for IntelliMock. It uses Node.js only and has no runtime npm dependencies. Its template, note-grounded question, scoring, feedback, interview, resume-text, and reporting paths work without an internet connection or a model. The modules do not store accounts, notes, sessions, or answers; the existing Express/SQLite backend remains responsible for persistence and authorization.
+This folder contains the offline-first AI processing modules for IntelliMock. It uses Node.js built-ins for its domain logic and has no runtime npm dependencies. Its template, note-grounded question, scoring, feedback, interview, resume-text, and reporting paths work without an internet connection or a model. Optional model-backed interviewer wording is available through Ollama or Google Gemini. The modules do not store accounts, notes, sessions, or answers; the existing Express/SQLite backend remains responsible for persistence and authorization.
 
 ## Folder layout
 
