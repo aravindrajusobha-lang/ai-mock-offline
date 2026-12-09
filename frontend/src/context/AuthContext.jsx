@@ -15,7 +15,7 @@ function getUserFromResponse(response) {
     ?? response?.data
     ?? (response?.role || response?.email || response?.id !== undefined ? response : null);
   if (!user || typeof user !== 'object' || Array.isArray(user)) {
-    throw new ApiError('The AI Mock Interview server did not return a user profile.', {
+    throw new ApiError('The IntelliMock server did not return a user profile.', {
       code: 'INVALID_AUTH_RESPONSE',
       details: response,
     });
@@ -26,7 +26,7 @@ function getUserFromResponse(response) {
 function getTokenFromResponse(response) {
   const token = response?.token ?? response?.accessToken;
   if (typeof token !== 'string' || token.length === 0) {
-    throw new ApiError('The AI Mock Interview server did not return an authentication token.', {
+    throw new ApiError('The IntelliMock server did not return an authentication token.', {
       code: 'INVALID_AUTH_RESPONSE',
       details: response,
     });
@@ -88,7 +88,7 @@ export function AuthProvider({ children }) {
       setUser(authenticatedUser);
       setRestoreError(null);
       setStatus('authenticated');
-      return authenticatedUser;
+      return { user: authenticatedUser, recoveryCode: response.recoveryCode ?? null };
     } catch (error) {
       clearAuthToken();
       setUser(null);

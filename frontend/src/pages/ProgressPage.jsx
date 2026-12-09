@@ -54,7 +54,7 @@ export default function ProgressPage() {
               <article className="progress-metric">
                 <span>Average score</span>
                 <strong>{display(average)}</strong>
-                <small>As returned by AI Mock Interview</small>
+                <small>As returned by IntelliMock</small>
               </article>
               <article className="progress-metric">
                 <span>Sessions completed</span>

@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
   request_count INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_recovery_codes (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
 CREATE TABLE IF NOT EXISTS note_sets (
   id INTEGER PRIMARY KEY,
   owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -87,7 +93,31 @@ CREATE TABLE IF NOT EXISTS interview_sessions (
   rubric_version TEXT NOT NULL,
   started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   finished_at TEXT,
-  total_score INTEGER
+  total_score INTEGER,
+  role_title TEXT NOT NULL DEFAULT 'General',
+  difficulty TEXT NOT NULL DEFAULT 'medium' CHECK (difficulty IN ('easy','medium','hard')),
+  interview_style TEXT NOT NULL DEFAULT 'standard',
+  stage TEXT NOT NULL DEFAULT 'MAIN_QUESTIONS',
+  active_prompt TEXT,
+  active_prompt_kind TEXT,
+  active_prompt_category TEXT,
+  followups_used INTEGER NOT NULL DEFAULT 0,
+  retry_used INTEGER NOT NULL DEFAULT 0,
+  silence_prompted INTEGER NOT NULL DEFAULT 0,
+  candidate_questions_count INTEGER NOT NULL DEFAULT 0,
+  resume_stage TEXT
+);
+
+CREATE TABLE IF NOT EXISTS interview_turns (
+  id INTEGER PRIMARY KEY,
+  session_id INTEGER NOT NULL REFERENCES interview_sessions(id) ON DELETE CASCADE,
+  turn_index INTEGER NOT NULL,
+  stage TEXT NOT NULL,
+  speaker TEXT NOT NULL CHECK (speaker IN ('interviewer','candidate')),
+  content TEXT NOT NULL,
+  answer_position INTEGER,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (session_id, turn_index)
 );
 
 CREATE TABLE IF NOT EXISTS session_answers (
@@ -95,6 +125,7 @@ CREATE TABLE IF NOT EXISTS session_answers (
   session_id INTEGER NOT NULL REFERENCES interview_sessions(id) ON DELETE CASCADE,
   position INTEGER NOT NULL,
   question_id INTEGER REFERENCES questions(id) ON DELETE SET NULL,
+  category TEXT NOT NULL DEFAULT 'Technical',
   question_type TEXT NOT NULL,
   question_text TEXT NOT NULL,
   source_passage TEXT NOT NULL,

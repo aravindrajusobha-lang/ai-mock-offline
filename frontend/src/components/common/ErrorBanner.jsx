@@ -3,7 +3,7 @@ import Button from './Button.jsx';
 
 export default function ErrorBanner({ error, onRetry }) {
   const message = error instanceof BackendUnreachableError
-    ? "Can't reach the AI Mock Interview server"
+    ? "Can't reach the IntelliMock server"
     : error?.message || 'Something went wrong.';
 
   return (

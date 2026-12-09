@@ -15,7 +15,7 @@ export default function ReactionLine({ reaction }) {
   const message = typeof reaction === 'string'
     ? reaction
     : reaction.message ?? reaction.text ?? reaction.reaction;
-  const label = qualityLabels[quality] || 'Coach feedback';
+  const label = typeof reaction === 'string' ? 'Interviewer' : qualityLabels[quality] || 'Coach feedback';
 
   return (
     <div className={`reaction-line reaction-${quality || 'neutral'}`} role="status" aria-live="polite">

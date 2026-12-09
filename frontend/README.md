@@ -1,6 +1,6 @@
-# TalkReady Frontend
+# IntelliMock Frontend
 
-TalkReady is a local-first React application. Vite bundles all frontend assets;
+IntelliMock is a local-first React application. Vite bundles all frontend assets;
 the browser calls the local Express backend through relative `/api/...` paths.
 No CDN, hosted font, analytics, or external runtime API is used.
 
@@ -12,7 +12,7 @@ npm install
 ```
 
 Install dependencies once while connected. The build output is self-contained
-and can then run with Wi-Fi off, as long as the local TalkReady backend is
+and can then run with Wi-Fi off, as long as the local IntelliMock backend is
 running.
 
 ## Development
@@ -26,7 +26,7 @@ npm run dev
 To use a different local backend address:
 
 ```powershell
-$env:TALKREADY_BACKEND_URL = "http://127.0.0.1:3737"
+$env:INTELLIMOCK_BACKEND_URL = "http://127.0.0.1:3737"
 npm run dev
 ```
 
@@ -101,19 +101,19 @@ asset base (`./`) allows Express to serve the build from its static directory.
 
 ## Serve `dist` from Express
 
-Build the frontend, then start the backend with `TALKREADY_STATIC_DIR` pointing
+Build the frontend, then start the backend with `INTELLIMOCK_STATIC_DIR` pointing
 to the generated folder:
 
 ```powershell
 cd frontend
 npm run build
 cd ..\backend
-$env:TALKREADY_STATIC_DIR = (Resolve-Path ..\frontend\dist).Path
+$env:INTELLIMOCK_STATIC_DIR = (Resolve-Path ..\frontend\dist).Path
 npm start
 ```
 
 Express serves the frontend after its `/api` routes, including the SPA fallback
-for direct navigation to TalkReady routes.
+for direct navigation to IntelliMock routes.
 
 ## Manual testing checklist
 

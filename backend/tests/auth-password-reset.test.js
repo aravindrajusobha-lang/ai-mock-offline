@@ -108,6 +108,19 @@ test('password reset emails a one-time link, updates the password, and revokes s
     const reusedToken = await request('/reset-password', { token, password: 'another-password' });
     assert.equal(reusedToken.response.status, 400);
     assert.equal(reusedToken.payload.error.code, 'INVALID_RESET_TOKEN');
+
+    const recoveryReset = await request('/reset-password', {
+      email: 'reset@example.com',
+      recoveryCode: registration.payload.recoveryCode,
+      newPassword: 'recovery-password',
+    });
+    assert.equal(recoveryReset.response.status, 200);
+    assert.equal(recoveryReset.payload.message, 'Password reset. Sign in with your new password.');
+    const recoveryPasswordLogin = await request('/login', {
+      email: 'reset@example.com',
+      password: 'recovery-password',
+    });
+    assert.equal(recoveryPasswordLogin.response.status, 200);
   } finally {
     globalThis.fetch = originalFetch;
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
