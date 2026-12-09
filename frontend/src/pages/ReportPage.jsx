@@ -81,7 +81,6 @@ export default function ReportPage() {
           topicTitle: retryTarget.topicTitle ?? 'All topics',
           questionId: retryTarget.questionId,
           style: retryTarget.style,
-          questionCount: 1,
         });
         navigate(`/interview/${encodeURIComponent(id)}`);
       } else {

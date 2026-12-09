@@ -6,12 +6,11 @@ import {
   evaluateAnswer,
   generateFeedback,
   generateQuestions,
-  generateWithLocalModel,
-  getModelStatus,
+  generateWithConfiguredModel,
+  getConfiguredModelStatus,
   parseNotes,
   prepareFromResume,
   selectNextQuestion,
-  synthesizeSpeech,
 } from './index.js';
 
 const MAX_BODY_BYTES = 1_048_576;
@@ -38,9 +37,9 @@ async function readJson(request) {
 
 async function route(method, path, body) {
   if (method === 'GET' && path === '/health') {
-    return { status: 'ok', mode: 'offline-template', modelRunner: await getModelStatus() };
+    return { status: 'ok', mode: 'offline-template', modelRunner: await getConfiguredModelStatus() };
   }
-  if (method === 'GET' && path === '/models') return getModelStatus();
+  if (method === 'GET' && path === '/models') return getConfiguredModelStatus();
   if (method !== 'POST') return null;
 
   switch (path) {
@@ -52,8 +51,7 @@ async function route(method, path, body) {
     case '/interviews/follow-up': return createFollowUp(body);
     case '/performance/report': return buildPerformanceReport(body.answers ?? []);
     case '/resume/prepare': return prepareFromResume(body);
-    case '/audio/speech': return synthesizeSpeech({ text: body.text });
-    case '/models/generate': return generateWithLocalModel(body);
+    case '/models/generate': return generateWithConfiguredModel(body);
     default: return null;
   }
 }
@@ -64,17 +62,12 @@ export function createServer() {
     try {
       const body = request.method === 'POST' ? await readJson(request) : {};
       const result = await route(request.method, pathname, body);
-      if (Buffer.isBuffer(result)) {
-        response.writeHead(200, { 'content-type': 'audio/mpeg' });
-        response.end(result);
-        return;
-      }
       response.writeHead(result === null ? 404 : 200, { 'content-type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify(result ?? { error: { code: 'NOT_FOUND', message: 'AI service route not found.' } }));
     } catch (error) {
       const status = error.status ?? (error instanceof RangeError ? 413 : error instanceof TypeError ? 400 : 500);
       response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
-      response.end(JSON.stringify({ error: { code: error.code ?? (status === 500 ? 'AI_SERVICE_ERROR' : 'INVALID_REQUEST'), message: error.message } }));
+      response.end(JSON.stringify({ error: { code: status === 500 ? 'AI_SERVICE_ERROR' : 'INVALID_REQUEST', message: error.message } }));
     }
   });
 }
@@ -86,6 +79,6 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   createServer().listen(port, host, () => {
-    console.log(`TalkReady AI service listening at http://${host}:${port}`);
+    console.log(`IntelliMock AI service listening at http://${host}:${port}`);
   });
 }

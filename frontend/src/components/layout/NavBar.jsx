@@ -8,9 +8,9 @@ export default function NavBar() {
 
   return (
     <header className="site-header">
-      <Link className="brand" to="/app" aria-label="AI Mock Interview workspace">
+      <Link className="brand" to="/app" aria-label="IntelliMock workspace">
         <span className="brand-mark" aria-hidden="true">A</span>
-        <span>AI Mock Interview</span>
+        <span>IntelliMock</span>
       </Link>
       <span className="header-caption">Interview practice, at your pace</span>
       <nav className="header-actions" aria-label="Account">

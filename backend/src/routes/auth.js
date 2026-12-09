@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { requireAuth } from '../middleware/requireAuth.js';
 
 const scrypt = promisify(scryptCallback);
 const SESSION_DAYS = 30;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const recoveryAttempts = new Map();
 
 async function hashPassword(password, salt = randomBytes(16).toString('hex')) {
   const derived = await scrypt(password, salt, 64, { N: 1 << 14, r: 8, p: 1 });
@@ -37,8 +39,34 @@ function getBearer(req) {
   return value.startsWith('Bearer ') ? value.slice(7) : '';
 }
 
+function recoveryCodeHash(code) {
+  return createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+}
+
+function allowRecoveryAttempt(req) {
+  const key = req.ip || req.socket.remoteAddress || 'local';
+  const now = Date.now();
+  const previous = recoveryAttempts.get(key);
+  if (!previous || now - previous.startedAt >= 15 * 60_000) {
+    recoveryAttempts.set(key, { startedAt: now, count: 1 });
+    return true;
+  }
+  if (previous.count >= 5) return false;
+  previous.count += 1;
+  return true;
+}
+
 export function createAuthRouter() {
   const router = Router();
+
+  router.post('/recovery-code', requireAuth, (req, res) => {
+    const db = req.app.get('db');
+    const recoveryCode = randomBytes(9).toString('hex').toUpperCase();
+    db.prepare(`INSERT INTO password_recovery_codes (user_id, code_hash) VALUES (?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, created_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
+      .run(req.user.id, recoveryCodeHash(recoveryCode));
+    return res.json({ recoveryCode });
+  });
 
   router.post('/register', async (req, res, next) => {
     try {
@@ -57,6 +85,7 @@ export function createAuthRouter() {
 
       const db = req.app.get('db');
       const passwordHash = await hashPassword(password);
+      const recoveryCode = randomBytes(9).toString('hex').toUpperCase();
       let result;
       try {
         result = db.prepare('INSERT INTO users (email, display_name, password_hash) VALUES (?, ?, ?)')
@@ -68,8 +97,10 @@ export function createAuthRouter() {
         throw error;
       }
       const user = db.prepare('SELECT id, display_name, email, role FROM users WHERE id = ?').get(result.lastInsertRowid);
+      db.prepare('INSERT INTO password_recovery_codes (user_id, code_hash) VALUES (?, ?)')
+        .run(user.id, recoveryCodeHash(recoveryCode));
       const token = issueSession(db, user.id);
-      return res.status(201).json({ token, user: publicUser(user) });
+      return res.status(201).json({ token, user: publicUser(user), recoveryCode });
     } catch (error) { return next(error); }
   });
 
@@ -84,6 +115,34 @@ export function createAuthRouter() {
       }
       const token = issueSession(db, row.id);
       return res.json({ token, user: publicUser(row) });
+    } catch (error) { return next(error); }
+  });
+
+  router.post('/reset-password', async (req, res, next) => {
+    try {
+      if (!allowRecoveryAttempt(req)) {
+        return res.status(429).json({ error: { code: 'RECOVERY_RATE_LIMITED', message: 'Too many recovery attempts. Try again in 15 minutes.' } });
+      }
+      const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      const recoveryCode = typeof req.body?.recoveryCode === 'string' ? req.body.recoveryCode.trim() : '';
+      const password = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+      if (!emailPattern.test(email) || !/^[a-f0-9]{18}$/i.test(recoveryCode) || password.length < 6 || password.length > 128) {
+        return res.status(400).json({ error: { code: 'INVALID_RECOVERY_DETAILS', message: 'Enter a valid email, recovery code, and a password between 6 and 128 characters.' } });
+      }
+      const db = req.app.get('db');
+      const record = db.prepare(`SELECT u.id, u.is_active, r.code_hash FROM users u
+        JOIN password_recovery_codes r ON r.user_id = u.id WHERE u.email = ?`).get(email);
+      const suppliedHash = Buffer.from(recoveryCodeHash(recoveryCode), 'hex');
+      const expectedHash = record ? Buffer.from(record.code_hash, 'hex') : Buffer.alloc(suppliedHash.length);
+      if (!record || !record.is_active || suppliedHash.length !== expectedHash.length || !timingSafeEqual(suppliedHash, expectedHash)) {
+        return res.status(400).json({ error: { code: 'INVALID_RECOVERY_DETAILS', message: 'Email or recovery code is incorrect.' } });
+      }
+      const passwordHash = await hashPassword(password);
+      db.transaction(() => {
+        db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, record.id);
+        db.prepare('DELETE FROM auth_sessions WHERE user_id = ?').run(record.id);
+      })();
+      return res.json({ message: 'Password reset. Sign in with your new password.' });
     } catch (error) { return next(error); }
   });
 

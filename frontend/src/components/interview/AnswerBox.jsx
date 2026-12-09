@@ -196,7 +196,7 @@ export default function AnswerBox({
       </div>
       {submitting && (
         <p className="thinking-message" role="status" aria-live="polite">
-          AI Mock Interview is reviewing your answer...
+          IntelliMock is reviewing your answer...
         </p>
       )}
     </form>

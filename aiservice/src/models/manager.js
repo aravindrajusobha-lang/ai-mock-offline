@@ -1,6 +1,19 @@
+import { getGeminiModelStatus, generateWithGemini } from './gemini.js';
+
 const DEFAULT_BASE = 'http://127.0.0.1:11434';
 
-function localBaseUrl(value = process.env.TALKREADY_LOCAL_MODEL_URL || DEFAULT_BASE) {
+function selectedProvider(value = process.env.INTELLIMOCK_MODEL_PROVIDER || 'ollama') {
+  if (typeof value !== 'string') {
+    throw new TypeError('INTELLIMOCK_MODEL_PROVIDER must be "ollama" or "gemini".');
+  }
+  const provider = value.trim().toLowerCase();
+  if (provider !== 'ollama' && provider !== 'gemini') {
+    throw new TypeError('INTELLIMOCK_MODEL_PROVIDER must be "ollama" or "gemini".');
+  }
+  return provider;
+}
+
+function localBaseUrl(value = process.env.INTELLIMOCK_LOCAL_MODEL_URL || DEFAULT_BASE) {
   let url;
   try { url = new URL(value); } catch { throw new TypeError('Local model URL must be a valid loopback HTTP URL.'); }
   const host = url.hostname.toLowerCase();
@@ -40,6 +53,18 @@ export async function generateWithLocalModel({ model, messages, baseUrl, fetchIm
     if (typeof content !== 'string' || !content.trim()) throw new Error('Local model returned an empty response.');
     return { content, model, runner: 'ollama-local' };
   } finally { clearTimeout(timer); }
+}
+
+export async function getConfiguredModelStatus({ provider, ...options } = {}) {
+  const selected = selectedProvider(provider);
+  if (selected === 'gemini') return getGeminiModelStatus(options);
+  return { ...(await getModelStatus(options)), provider: selected };
+}
+
+export async function generateWithConfiguredModel({ provider, ...options } = {}) {
+  const selected = selectedProvider(provider);
+  if (selected === 'gemini') return generateWithGemini(options);
+  return generateWithLocalModel(options);
 }
 
 export function isLocalModelRunnerConfigured() {
