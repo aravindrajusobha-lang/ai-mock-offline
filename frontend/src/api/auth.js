@@ -8,10 +8,6 @@ export function register(details) {
   return apiRequest('/api/auth/register', { method: 'POST', body: details });
 }
 
-export function requestPasswordReset(email) {
-  return apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email } });
-}
-
 export function resetPassword(details) {
   return apiRequest('/api/auth/reset-password', { method: 'POST', body: details });
 }

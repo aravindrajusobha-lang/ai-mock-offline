@@ -5,7 +5,6 @@ import HintButton from '../components/interview/HintButton.jsx';
 import Nudge from '../components/interview/Nudge.jsx';
 import ProgressBar from '../components/interview/ProgressBar.jsx';
 import QuestionCard from '../components/interview/QuestionCard.jsx';
-import ReactionLine from '../components/interview/ReactionLine.jsx';
 import ErrorBanner from '../components/common/ErrorBanner.jsx';
 import Loader from '../components/common/Loader.jsx';
 import PageFrame from '../components/layout/PageFrame.jsx';
@@ -245,7 +244,6 @@ export default function InterviewPage() {
     return <PageFrame><Loader label="Preparing your next question..." /></PageFrame>;
   }
 
-  const reaction = data.reaction ?? data.feedback?.reaction ?? data.feedback ?? null;
   const hintText = getHintText(data);
 
   return (
@@ -260,7 +258,6 @@ export default function InterviewPage() {
         </div>
 
         {error && <ErrorBanner error={error} onRetry={retryLoad} />}
-        <ReactionLine reaction={reaction} />
         <QuestionCard key={currentQuestionKey} question={question} disabled={interactionBusy} />
         {hintText && (
           <div className="hint-response" role="status" aria-live="polite">

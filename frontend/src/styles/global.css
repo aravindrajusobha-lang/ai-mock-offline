@@ -232,6 +232,7 @@ a {
 }
 
 .auth-forgot,
+.auth-forgot-link,
 .auth-inline-button {
   justify-self: end;
   padding: 0;
@@ -244,6 +245,10 @@ a {
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.15em;
+}
+
+.auth-forgot-link {
+  margin-top: -0.75rem;
 }
 
 .auth-inline-button {
