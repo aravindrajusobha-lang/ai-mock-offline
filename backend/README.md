@@ -33,6 +33,11 @@ npm start -- --open
 | `TALKREADY_STATIC_DIR` | Optional folder for static assets (served after `/api`) | (none) |
 | `TALKREADY_ALLOW_LAN` | Set via `--allow-lan` CLI flag to bind non‑loopback hosts | `false` |
 | `OPENAI_API_KEY` | Server-side key used to generate spoken interview questions | (optional) |
+| `RESEND_API_KEY` | Server-side Resend API key for password reset emails | (not configured) |
+| `TALKREADY_EMAIL_FROM` | Verified sender address used for password reset emails | (not configured) |
+| `TALKREADY_FRONTEND_URL` | Frontend origin used to build password reset links | `http://localhost:5173` |
+
+Password recovery requires a Resend API key and a sender address verified with Resend. Keep the key on the backend, set the frontend origin to the address where users open TalkReady, and restart the backend after configuration. Reset links expire after 30 minutes and can only be used once; resetting a password signs out all active sessions. Recovery requests do not reveal whether an email address has an account.
 
 When `OPENAI_API_KEY` is configured:
 - `POST /api/ai/audio/speech` accepts `{ "text": "..." }` and returns MP3 audio for the interview question.

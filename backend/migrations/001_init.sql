@@ -19,6 +19,19 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
   absolute_expires_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+  email_hash TEXT PRIMARY KEY,
+  window_started_at TEXT NOT NULL,
+  request_count INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS note_sets (
   id INTEGER PRIMARY KEY,
   owner_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
