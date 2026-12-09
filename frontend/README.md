@@ -30,6 +30,65 @@ $env:INTELLIMOCK_BACKEND_URL = "http://127.0.0.1:3737"
 npm run dev
 ```
 
+## Offline interviewer voice
+
+Interview questions use the browser's built-in Speech Synthesis API. The app
+selects an installed English voice marked as a local system voice; it does not
+call a hosted TTS service and does not download speech packages. Playback starts
+when a question appears, and the question card provides replay, pause, resume,
+and stop controls. If no offline English voice is available, the question
+remains readable and the voice controls explain how to fix it.
+
+On Windows, install an English voice before disconnecting:
+
+1. Open **Settings > Time & language > Speech**.
+2. Under **Manage voices**, choose **Add voices** and install an English voice.
+3. Keep the computer online until the voice installation completes.
+4. Open the interview on `http://localhost` or `http://127.0.0.1` and confirm
+   the question speaks before turning off Wi-Fi.
+
+Other operating systems need an English system voice installed and available to
+the browser. Voice names and naturalness depend on the operating system. There
+are no additional npm or Python packages to install for TTS.
+
+### VS Code terminal steps
+
+Open two integrated terminals at the repository root in VS Code. In the first,
+start the backend:
+
+```powershell
+cd backend
+npm install
+npm run dev
+```
+
+In the second, start the frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the localhost URL printed by Vite, sign in, and start an interview. To
+verify the production frontend build:
+
+```powershell
+cd frontend
+npm run build
+```
+
+The local backend still needs to be running for interview questions and answers
+to load. Disconnecting from the internet does not make remote AI/backend
+services offline; this voice feature itself only uses the installed local
+system voice.
+
+The existing **Answer by voice** input uses browser speech recognition, which
+may use an online service. Browser availability does not prove offline
+recognition support. The UI warns about this; use typed answers for a
+predictably offline response unless offline recognition has been verified for
+the specific browser and operating system.
+
 ## Production build and preview
 
 ```powershell
@@ -69,6 +128,13 @@ for direct navigation to IntelliMock routes.
       confirm each is rejected with a clear message.
 - [ ] In an interview, submit an answer, request each hint level, skip, finish,
       and rapidly activate submit to confirm requests are not duplicated.
+- [ ] With an offline English system voice installed and internet disconnected,
+      confirm each new question is spoken, replay/pause/resume/stop work, and
+      changing questions cancels the previous speech.
+- [ ] Remove or disable offline English voices and confirm the question remains
+      readable while the audio controls report that no local voice is available.
+- [ ] Confirm voice-answer status shows when the microphone is listening and
+      warns that browser speech recognition may require an online service.
 - [ ] Confirm report score and coaching feedback match the backend response.
 - [ ] Check history, progress values, preference persistence, and the
       confirmation prompt for deleting all data.

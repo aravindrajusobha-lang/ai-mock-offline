@@ -11,6 +11,7 @@ import {
   parseNotes,
   prepareFromResume,
   selectNextQuestion,
+  synthesizeSpeech,
 } from './index.js';
 
 const MAX_BODY_BYTES = 1_048_576;
@@ -62,12 +63,17 @@ export function createServer() {
     try {
       const body = request.method === 'POST' ? await readJson(request) : {};
       const result = await route(request.method, pathname, body);
+      if (Buffer.isBuffer(result)) {
+        response.writeHead(200, { 'content-type': 'audio/mpeg' });
+        response.end(result);
+        return;
+      }
       response.writeHead(result === null ? 404 : 200, { 'content-type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify(result ?? { error: { code: 'NOT_FOUND', message: 'AI service route not found.' } }));
     } catch (error) {
       const status = error.status ?? (error instanceof RangeError ? 413 : error instanceof TypeError ? 400 : 500);
       response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
-      response.end(JSON.stringify({ error: { code: status === 500 ? 'AI_SERVICE_ERROR' : 'INVALID_REQUEST', message: error.message } }));
+      response.end(JSON.stringify({ error: { code: error.code ?? (status === 500 ? 'AI_SERVICE_ERROR' : 'INVALID_REQUEST'), message: error.message } }));
     }
   });
 }

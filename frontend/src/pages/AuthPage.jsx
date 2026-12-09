@@ -188,14 +188,10 @@ export default function AuthPage({ mode }) {
             autoComplete={isRegister || forgotMode ? 'new-password' : 'current-password'}
             required
           />
-          {forgotMode && (
-            <Input id="recovery-code" name="recoveryCode" label="Recovery code" value={recoveryInput}
-              onChange={(event) => setRecoveryInput(event.target.value)} autoComplete="off" maxLength={18} required />
-          )}
-          {!isRegister && !forgotMode && (
-            <button className="auth-forgot" type="button" onClick={() => { setForgotMode(true); setFormError(null); }}>
+          {!isRegister && (
+            <Link className="auth-forgot-link" to="/forgot-password">
               Forgot password?
-            </button>
+            </Link>
           )}
           <Button className="auth-submit" type="submit" disabled={submitting}>
             {submitting
