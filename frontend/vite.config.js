@@ -25,7 +25,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: process.env.TALKREADY_BACKEND_URL || 'http://127.0.0.1:3737',
+        target: process.env.INTELLIMOCK_BACKEND_URL || 'http://127.0.0.1:3737',
         changeOrigin: true,
         configure(proxy) {
           proxy.on('error', (_error, _request, response) => {
@@ -36,7 +36,7 @@ export default defineConfig({
             response.end(JSON.stringify({
               error: {
                 code: 'BACKEND_UNREACHABLE',
-                message: "Can't reach the TalkReady server",
+                message: "Can't reach the IntelliMock server",
               },
             }));
           });

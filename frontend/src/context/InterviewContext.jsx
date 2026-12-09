@@ -23,7 +23,7 @@ function getSessionId(response) {
     ?? data?.interview?.id
     ?? data?.id;
   if (id === undefined || id === null || id === '') {
-    throw new ApiError('The AI Mock Interview server did not return an interview identifier.', {
+    throw new ApiError('The IntelliMock server did not return an interview identifier.', {
       code: 'INVALID_INTERVIEW_RESPONSE',
       details: response,
     });
@@ -58,7 +58,7 @@ function questionKey(question) {
 function mergeLatest(previous, response) {
   const incoming = unwrapResponse(response);
   if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
-    throw new ApiError('The AI Mock Interview server returned an invalid interview response.', {
+    throw new ApiError('The IntelliMock server returned an invalid interview response.', {
       code: 'INVALID_INTERVIEW_RESPONSE',
       details: response,
     });
@@ -119,7 +119,7 @@ export function InterviewProvider({ children }) {
         data = unwrapResponse(await getInterview(id));
       }
       if (!getCurrentQuestion(data) && !isInterviewFinished(data)) {
-        throw new ApiError('The AI Mock Interview server did not return the first interview question.', {
+        throw new ApiError('The IntelliMock server did not return the first interview question.', {
           code: 'INVALID_INTERVIEW_RESPONSE',
           details: data,
         });
@@ -141,7 +141,7 @@ export function InterviewProvider({ children }) {
       const response = await getInterview(id);
       const data = unwrapResponse(response);
       if (!getCurrentQuestion(data) && !isInterviewFinished(data)) {
-        throw new ApiError('The AI Mock Interview server did not return the current question.', {
+        throw new ApiError('The IntelliMock server did not return the current question.', {
           code: 'INVALID_INTERVIEW_RESPONSE',
           details: response,
         });

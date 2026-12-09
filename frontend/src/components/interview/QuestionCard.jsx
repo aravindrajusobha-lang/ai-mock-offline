@@ -5,7 +5,7 @@ export default function QuestionCard({ question, disabled = false }) {
     ? question
     : question?.text ?? question?.question_text;
   const type = typeof question === 'object'
-    ? question?.type ?? question?.questionType ?? question?.question_type
+    ? question?.category ?? question?.type ?? question?.questionType ?? question?.question_type
     : null;
 
   return (

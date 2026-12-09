@@ -10,7 +10,7 @@ function parseUserCount(response) {
     ? response
     : response?.userCount ?? response?.count ?? response?.data?.userCount;
   if (!Number.isSafeInteger(count) || count < 0) {
-    throw new Error('The AI Mock Interview server returned an invalid user count.');
+    throw new Error('The IntelliMock server returned an invalid user count.');
   }
   return count;
 }
@@ -41,7 +41,7 @@ export default function AdminPage() {
       <section className="admin-panel" aria-labelledby="admin-title">
         <p className="eyebrow">Administration</p>
         <h1 id="admin-title">Admin overview</h1>
-        <p className="welcome-copy">View-only information for AI Mock Interview.</p>
+        <p className="welcome-copy">View-only information for IntelliMock.</p>
         {loading ? (
           <Loader label="Loading user count..." />
         ) : error ? (
