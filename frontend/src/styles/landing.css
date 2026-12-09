@@ -444,46 +444,6 @@
   background: #e4bd79;
 }
 
-.preview-question {
-  margin-top: 1.25rem;
-  padding: 0.95rem 1rem 1.05rem;
-  border: 1px solid #faf4ea;
-  border-radius: 0.85rem;
-  background: #fffdfb;
-}
-
-.preview-question-meta {
-  display: flex;
-  justify-content: space-between;
-  color: #ecbb66;
-  font-size: 0.58rem;
-  font-weight: 700;
-}
-
-.preview-question-meta > span:first-child {
-  padding: 0.18rem 0.48rem;
-  border-radius: 999px;
-  background: #fdf7ed;
-}
-
-.preview-question-meta > span:last-child {
-  color: #998e7a;
-  font-weight: 580;
-}
-
-.preview-of {
-  color: #beb6a8;
-}
-
-.preview-question h2 {
-  margin: 0.75rem 0 0;
-  color: #4b3f29;
-  font-size: 0.9rem;
-  font-weight: 650;
-  letter-spacing: -0.018em;
-  line-height: 1.55;
-}
-
 .preview-agent-card {
   display: flex;
   align-items: center;
@@ -531,38 +491,6 @@
   font-weight: 650;
 }
 
-.preview-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.preview-next-label {
-  color: #a49986;
-  font-size: 0.59rem;
-}
-
-.preview-next-button {
-  display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid #faeeda;
-  border-radius: 50%;
-  color: #e7aa40;
-  background: #ffffff;
-  box-shadow: none;
-  cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.preview-next-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgb(231 170 64 / 29);
-}
-
 .preview-transcript {
   display: flex;
   min-height: 2.55rem;
@@ -590,33 +518,6 @@
 .preview-bottom {
   padding: 0.8rem 1.35rem 1rem;
   border-top: 1px solid #fcf6eb;
-}
-
-.preview-progress-label {
-  display: flex;
-  justify-content: space-between;
-  color: #a89e8d;
-  font-size: 0.59rem;
-}
-
-.preview-progress-label strong {
-  color: #907a54;
-}
-
-.preview-progress-track {
-  height: 0.28rem;
-  overflow: hidden;
-  margin-top: 0.45rem;
-  border-radius: 99px;
-  background: #faf4ea;
-}
-
-.preview-progress-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f2cf93, #e7aa40);
-  transition: width 180ms ease;
 }
 
 .preview-end-link {
@@ -2593,10 +2494,6 @@
 
   .preview-bottom {
     padding-inline: 0.9rem;
-  }
-
-  .preview-question h2 {
-    font-size: 0.82rem;
   }
 
   .floating-note {
