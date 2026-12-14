@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import AnswerBox from '../components/interview/AnswerBox.jsx';
 import HintButton from '../components/interview/HintButton.jsx';
 import Nudge from '../components/interview/Nudge.jsx';
@@ -73,6 +73,7 @@ function getHintText(data) {
 
 export default function InterviewPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const {
     activeInterview,
@@ -101,14 +102,16 @@ export default function InterviewPage() {
   const nextHintLevel = getNextHintLevel(data, localHintLevel);
   const interactionBusy = busy || loading;
   const sessionId = activeInterview?.id === id ? activeInterview.id : id;
+  const bookId = searchParams.get('book');
+  const bookQuery = bookId ? `?book=${encodeURIComponent(bookId)}` : '';
 
   const goToReport = useCallback((response = data) => {
     const reportId = response?.sessionId
       ?? response?.session?.id
       ?? response?.id
       ?? sessionId;
-    navigate(`/report/${encodeURIComponent(reportId)}`, { replace: true });
-  }, [data, navigate, sessionId]);
+    navigate(`/report/${encodeURIComponent(reportId)}${bookQuery}`, { replace: true });
+  }, [bookQuery, data, navigate, sessionId]);
 
   useEffect(() => {
     if (!data) {
@@ -232,7 +235,7 @@ export default function InterviewPage() {
       <PageFrame>
         <section className="interview-error">
           <ErrorBanner error={error} onRetry={retryLoad} />
-          <button className="button button-text" type="button" onClick={() => navigate('/setup')}>
+          <button className="button button-text" type="button" onClick={() => navigate(`/setup${bookQuery}`)}>
             Return to setup
           </button>
         </section>

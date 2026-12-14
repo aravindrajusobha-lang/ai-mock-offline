@@ -8,7 +8,11 @@ export default function NavBar() {
 
   return (
     <header className="site-header">
-      <Link className="brand" to="/app" aria-label="IntelliMock workspace">
+      <Link
+        className="brand"
+        to={status === 'authenticated' ? '/app' : '/'}
+        aria-label={status === 'authenticated' ? 'IntelliMock workspace' : 'IntelliMock home'}
+      >
         <span className="brand-mark" aria-hidden="true">A</span>
         <span>IntelliMock</span>
       </Link>
@@ -17,7 +21,8 @@ export default function NavBar() {
         <ThemeToggle />
         {status === 'authenticated' ? (
           <>
-            <Link className="header-link" to="/">About</Link>
+            <Link className="header-link" to="/career-library">Career Library</Link>
+            <Link className="header-link" to="/book-showcase">Bookshelf</Link>
             <Link className="header-link" to="/notes">Notes</Link>
             <Link className="header-link" to="/setup">Practice</Link>
             <Link className="header-link" to="/history">History</Link>
@@ -32,6 +37,8 @@ export default function NavBar() {
           </>
         ) : status === 'unauthenticated' ? (
           <>
+            <Link className="header-link" to="/career-library">Career Library</Link>
+            <Link className="header-link" to="/book-showcase">Bookshelf</Link>
             <Link className="header-link" to="/login">Sign in</Link>
             <Link className="header-link" to="/register">Create account</Link>
           </>

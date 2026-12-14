@@ -2765,10 +2765,47 @@
   }
 }
 .shader-frame {
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
-  min-height: 100vh;
+  min-height: 0;
   background: #171a24;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html:has(.shader-frame),
+body:has(.shader-frame) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.shelf-library-link {
+  position: absolute;
+  z-index: 20;
+  top: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(23 26 36 / 88%);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.shelf-library-link:hover {
+  background: #303443;
+}
+
+.shelf-library-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 

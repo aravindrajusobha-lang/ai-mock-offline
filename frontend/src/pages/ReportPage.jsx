@@ -8,6 +8,7 @@ import CoachingCard from '../components/report/CoachingCard.jsx';
 import MissedPoints from '../components/report/MissedPoints.jsx';
 import ScoreCard from '../components/report/ScoreCard.jsx';
 import { useInterview } from '../context/InterviewContext.jsx';
+import { useBookTheme } from '../context/BookThemeContext.jsx';
 import useReport from '../hooks/useReport.js';
 
 function firstDefined(...values) {
@@ -59,6 +60,7 @@ function getRetryTarget(report) {
 
 export default function ReportPage() {
   const { sessionId } = useParams();
+  const { bookId, bookName } = useBookTheme();
   const navigate = useNavigate();
   const { report, loading, error, refresh } = useReport(sessionId);
   const { startInterview } = useInterview();
@@ -82,7 +84,8 @@ export default function ReportPage() {
           questionId: retryTarget.questionId,
           style: retryTarget.style,
         });
-        navigate(`/interview/${encodeURIComponent(id)}`);
+        const bookQuery = bookId ? `?book=${encodeURIComponent(bookId)}` : '';
+        navigate(`/interview/${encodeURIComponent(id)}${bookQuery}`);
       } else {
         const params = new URLSearchParams();
         if (retryTarget?.noteSetId) {
@@ -90,6 +93,10 @@ export default function ReportPage() {
         }
         if (retryTarget?.topicId) {
           params.set('topicId', retryTarget.topicId);
+        }
+        if (bookId) {
+          params.set('book', bookId);
+          if (bookName) params.set('role', bookName);
         }
         const query = params.toString();
         navigate(query ? `/setup?${query}` : '/setup');
@@ -168,14 +175,22 @@ export default function ReportPage() {
           <Button onClick={retryQuestion} disabled={retrying}>
             {retrying ? 'Starting retry...' : 'Retry the question'}
           </Button>
-          <Link
-            className="button button-secondary"
-            to={`/setup${retryTarget?.noteSetId ? `?noteId=${encodeURIComponent(retryTarget.noteSetId)}` : ''}`}
-          >
+          <Link className="button button-secondary" to={getSetupUrl(retryTarget, bookId, bookName)}>
             Start a new session
           </Link>
         </div>
       </section>
     </PageFrame>
   );
+}
+
+function getSetupUrl(retryTarget, bookId, bookName) {
+  const params = new URLSearchParams();
+  if (retryTarget?.noteSetId) params.set('noteId', String(retryTarget.noteSetId));
+  if (bookId) {
+    params.set('book', bookId);
+    if (bookName) params.set('role', bookName);
+  }
+  const query = params.toString();
+  return query ? `/setup?${query}` : '/setup';
 }
