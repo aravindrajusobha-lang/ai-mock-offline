@@ -6,7 +6,6 @@ import Input from '../components/common/Input.jsx';
 import PageFrame from '../components/layout/PageFrame.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { BackendUnreachableError } from '../api/client.js';
-import { resetPassword } from '../api/auth.js';
 
 function validate(values, isRegister) {
   const errors = {};
@@ -34,11 +33,7 @@ export default function AuthPage({ mode }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [forgotMode, setForgotMode] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState('');
-  const [recoveryInput, setRecoveryInput] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [resetComplete, setResetComplete] = useState(false);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -49,23 +44,6 @@ export default function AuthPage({ mode }) {
 
   async function submit(event) {
     event.preventDefault();
-    if (forgotMode) {
-      setFormError(null);
-      if (!values.email.trim() || !/^[a-f0-9]{18}$/i.test(recoveryInput.trim()) || newPassword.length < 6 || newPassword.length > 128) {
-        setFormError(new Error('Enter your email, 18-character recovery code, and a new password between 6 and 128 characters.'));
-        return;
-      }
-      setSubmitting(true);
-      try {
-        await resetPassword({ email: values.email.trim(), recoveryCode: recoveryInput.trim(), newPassword });
-        setResetComplete(true);
-      } catch (error) {
-        setFormError(error);
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
     const errors = validate(values, isRegister);
     setFieldErrors(errors);
     setFormError(null);
@@ -152,7 +130,7 @@ export default function AuthPage({ mode }) {
               </div>
             )
           )}
-          {isRegister && !forgotMode && (
+          {isRegister && (
             <Input
               id="displayName"
               name="displayName"
@@ -180,12 +158,12 @@ export default function AuthPage({ mode }) {
           <Input
             id="password"
             name="password"
-            label={forgotMode ? 'New password' : 'Password'}
+            label="Password"
             type="password"
-            value={forgotMode ? newPassword : values.password}
-            onChange={forgotMode ? (event) => setNewPassword(event.target.value) : updateField}
+            value={values.password}
+            onChange={updateField}
             error={fieldErrors.password}
-            autoComplete={isRegister || forgotMode ? 'new-password' : 'current-password'}
+            autoComplete={isRegister ? 'new-password' : 'current-password'}
             required
           />
           {!isRegister && (
@@ -195,21 +173,16 @@ export default function AuthPage({ mode }) {
           )}
           <Button className="auth-submit" type="submit" disabled={submitting}>
             {submitting
-              ? (forgotMode ? 'Resetting password...' : isRegister ? 'Creating account...' : 'Signing in...')
-              : (forgotMode ? 'Reset password' : isRegister ? 'Create account' : 'Sign in')}
+              ? (isRegister ? 'Creating account...' : 'Signing in...')
+              : (isRegister ? 'Create account' : 'Sign in')}
           </Button>
         </form>
 
         <p className="auth-switch">
-          {forgotMode ? 'Remembered your password?' : isRegister ? 'Already have an account?' : 'New to IntelliMock?'}{' '}
-          {forgotMode ? (
-            <button type="button" className="auth-inline-button" onClick={() => { setForgotMode(false); setFormError(null); }}>
-              Sign in
-            </button>
-          ) : <Link to={isRegister ? '/login' : '/register'}>
+          {isRegister ? 'Already have an account?' : 'New to IntelliMock?'}{' '}
+          <Link to={isRegister ? '/login' : '/register'}>
             {isRegister ? 'Sign in' : 'Create an account'}
           </Link>
-          }
         </p>
       </section>
     </PageFrame>

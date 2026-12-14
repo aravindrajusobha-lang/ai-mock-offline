@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "rows": 600,
+  "families": 12,
+  "tracks": {
+    "quant": 150,
+    "consulting": 150,
+    "investment_banking": 150,
+    "software_engineering": 150
+  },
+  "exact_answers_recomputed": 600,
+  "wrong_values_checked_for_answer_collision": 1336,
+  "data_sha256": "647eb45d35b303f438cf3f0ce1393dca687ef3e6d67697cc3f86b1e1000960b8",
+  "limitations": [
+    "Wrong-method explanations are retained source annotations; their algorithms are not reproduced.",
+    "Numerical checks do not establish unambiguous wording, human reasoning quality, or interview outcomes."
+  ]
+}
