@@ -14,8 +14,9 @@
     "verify:offline": "node scripts/offline-check.mjs"
   },
   "dependencies": {
+    "better-sqlite3": "^13.2.0",
     "express": "5.3.0",
-    "better-sqlite3": "12.4.1",
+    "express-rate-limit": "^8.7.6",
     "helmet": "7.1.0",
     "multer": "1.4.5-lts.1",
     "zod": "3.22.4"

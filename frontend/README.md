@@ -30,6 +30,14 @@ $env:INTELLIMOCK_BACKEND_URL = "http://127.0.0.1:3737"
 npm run dev
 ```
 
+The landing-page Interview room starts with Frontend/Fresher/Technical defaults.
+Choose another role, level, or mode before starting if desired. Its live chat
+uses the backend model provider; configure Gemini or a running local Ollama
+model in `backend\.env` as described in [backend setup](../backend/README.md).
+The hero's **Start free interview** button focuses the room and starts the
+default selection. Voice answers use browser SpeechRecognition when available;
+typed answers work in all supported browsers.
+
 ## Offline interviewer voice
 
 Interview questions use the browser's built-in Speech Synthesis API. The app
@@ -117,6 +125,10 @@ for direct navigation to IntelliMock routes.
 
 ## Manual testing checklist
 
+- [ ] On the landing page, select each role/level/mode, start the live room,
+      submit five answers, confirm streamed feedback and the summary card, then
+      start a new session. Check refresh recovery, offline retry, light/dark
+      themes, keyboard input, and voice input in a supported browser.
 - [ ] With Wi-Fi off and the local backend running, sign in, open notes, start
       and finish a practice session, and load its report.
 - [ ] Logged-out users are redirected to `/login`; non-admin users cannot open
