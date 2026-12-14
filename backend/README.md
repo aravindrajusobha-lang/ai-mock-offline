@@ -1,7 +1,7 @@
 # IntelliMock Backend
 
 ## Overview
-This repo contains the **local** backend for IntelliMock – a mock‑interview app that runs offline on a Windows laptop. It is built with Node.js (ESM), Express 5, and SQLite (better‑sqlite3).
+This repo contains the local backend for IntelliMock – a mock-interview app that runs offline on a Windows laptop. It is built with Node.js (ESM), Express 5, and SQLite (better-sqlite3). The optional career library uses MongoDB Atlas through Mongoose; existing local users, notes, and interview APIs remain SQLite-backed.
 
 ## Prerequisites
 - Node.js **>=24** (LTS)
@@ -40,8 +40,19 @@ npm start -- --open
 | `RESEND_API_KEY` | Server-side Resend API key for password reset emails | (not configured) |
 | `TALKREADY_EMAIL_FROM` | Verified sender address used for password reset emails | (not configured) |
 | `TALKREADY_FRONTEND_URL` | Frontend origin used to build password reset links | `http://localhost:5173` |
+| `MONGODB_URI` | MongoDB Atlas connection URI for career-library data and sessions | (not configured; library routes return 503) |
+| `INTELLIMOCK_JWT_SECRET` | 32-byte-or-longer signing secret for JWT access tokens; required in production | (unset; development retains legacy opaque tokens) |
 
 Password recovery supports both a saved recovery code and one-time email reset links. Email links require a Resend API key and a verified sender address. Keep the key on the backend, set the frontend origin to the address where users open TalkReady, and restart the backend after configuration. Reset links expire after 30 minutes and can only be used once; resetting a password signs out all active sessions. Recovery requests do not reveal whether an email address has an account.
+
+For the Mongo-backed career library, set `MONGODB_URI` and
+`INTELLIMOCK_JWT_SECRET` in `backend/.env`, then restart. In production the
+JWT secret is required. Seed the domain/role/book/question catalog using
+`npm run seed:career-library`; see [the career-library API guide](docs/career-library-api.md)
+for the seeded role hierarchy, endpoints, authentication, and sample payloads.
+If MongoDB is unavailable, the backend still starts for the SQLite-backed
+application; the connection failure is logged and career-library endpoints
+return 503 until MongoDB is available.
 
 ## Live interview in the landing page
 
@@ -70,6 +81,7 @@ Use the `--allow-lan` CLI flag (not an environment variable) to allow non-loopba
 - `npm run dev` – start server with `node --watch`
 - `npm test` – run unit/integration tests (node:test)
 - `npm run admin:create` – create or promote an admin user (CLI)
+- `npm run seed:career-library` – idempotently seed the MongoDB career library
 - `npm run smoke` – end‑to‑end smoke test script
 - `npm run verify:offline` – print offline checklist and run smoke test
 
@@ -82,6 +94,11 @@ backend/
     config.js        # env loading & paths
     db/              # SQLite wrapper & migrations
       index.js
+      mongo.js       # optional MongoDB Atlas connection
+    models/          # Mongoose career-library/session/report models
+      careerLibrary.js
+    data/
+      careerLibrarySeed.js
       migrate.js
       seed.js
     middleware/      # security & error handling
@@ -98,6 +115,8 @@ backend/
       notes.js
       topics.js
       interviews.js
+      careerLibrary.js
+      careerInterviews.js
       reports.js
     services/        # business logic
       passwords.js
@@ -121,6 +140,7 @@ backend/
   migrations/001_init.sql
   seed/               # built‑in note sets (populated by db/seed.js)
   scripts/create-admin.js
+  scripts/seed-career-library.js
   scripts/smoke.mjs
   tests/helpers/server.js
   tests/helpers/noNetwork.js

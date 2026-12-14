@@ -7,6 +7,8 @@ import { createAuthRouter } from './routes/auth.js';
 import { createNotesRouter } from './routes/notes.js';
 import { createInterviewsRouter } from './routes/interviews.js';
 import { createLiveInterviewRouter } from './routes/liveInterview.js';
+import { createCareerLibraryRouter } from './routes/careerLibrary.js';
+import { createCareerInterviewsRouter } from './routes/careerInterviews.js';
 import { createReportsRouter } from './routes/reports.js';
 import { createAiRouter } from '../../aiservice/src/router.js';
 import { createHistoryRouter, createProgressRouter } from './routes/history.js';
@@ -57,7 +59,9 @@ export function createApp({ db, config }) {
   const apiRouter = express.Router();
   apiRouter.use('/health', createHealthRouter());
   apiRouter.use('/auth', createAuthRouter());
+  apiRouter.use('/', createCareerLibraryRouter());
   apiRouter.use('/notes', createNotesRouter());
+  apiRouter.use('/interviews', createCareerInterviewsRouter());
   apiRouter.use('/interviews', createInterviewsRouter());
   apiRouter.use('/interview', createLiveInterviewRouter());
   apiRouter.use('/reports', createReportsRouter());

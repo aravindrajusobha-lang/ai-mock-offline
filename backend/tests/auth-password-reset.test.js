@@ -20,6 +20,7 @@ test('password reset emails a one-time link, updates the password, and revokes s
     resendApiKey: 'test-key',
     emailFrom: 'TalkReady <test@example.com>',
     frontendUrl: 'http://localhost:5173',
+    jwtSecret: 'test-jwt-secret-with-at-least-32-bytes',
   });
   app.use(express.json());
   app.use('/api/auth', createAuthRouter());
@@ -60,6 +61,17 @@ test('password reset emails a one-time link, updates the password, and revokes s
       password: 'old-password',
     });
     assert.equal(registration.response.status, 201);
+    assert.equal(registration.payload.token.split('.').length, 3);
+    const currentUser = await fetch(`${baseUrl}/me`, {
+      headers: { Authorization: `Bearer ${registration.payload.token}` },
+    });
+    assert.equal(currentUser.status, 200);
+    const [header, payload, signature] = registration.payload.token.split('.');
+    const tamperedToken = `${header}.${payload}.${signature === 'a' ? 'b' : 'a'}`;
+    const tamperedSession = await fetch(`${baseUrl}/me`, {
+      headers: { Authorization: `Bearer ${tamperedToken}` },
+    });
+    assert.equal(tamperedSession.status, 401);
 
     failNextEmail = true;
     const failedResetRequest = await request('/forgot-password', { email: 'reset@example.com' });
@@ -121,6 +133,20 @@ test('password reset emails a one-time link, updates the password, and revokes s
       password: 'recovery-password',
     });
     assert.equal(recoveryPasswordLogin.response.status, 200);
+
+    const jwtConfig = app.get('config');
+    app.set('config', { ...jwtConfig, jwtSecret: '' });
+    const legacyLogin = await request('/login', {
+      email: 'reset@example.com',
+      password: 'recovery-password',
+    });
+    app.set('config', jwtConfig);
+    assert.equal(legacyLogin.response.status, 200);
+    assert.equal(legacyLogin.payload.token.split('.').length, 1);
+    const legacySession = await fetch(`${baseUrl}/me`, {
+      headers: { Authorization: `Bearer ${legacyLogin.payload.token}` },
+    });
+    assert.equal(legacySession.status, 200);
   } finally {
     globalThis.fetch = originalFetch;
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

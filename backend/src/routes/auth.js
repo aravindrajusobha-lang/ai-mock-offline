@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import jwt from 'jsonwebtoken';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 const scrypt = promisify(scryptCallback);
@@ -27,12 +28,21 @@ async function verifyPassword(password, stored) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-function issueSession(db, userId) {
-  const token = randomBytes(32).toString('base64url');
+function issueSession(db, userId, jwtSecret) {
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000);
+  const token = jwtSecret
+    ? jwt.sign({ sub: String(userId) }, jwtSecret, {
+      algorithm: 'HS256',
+      audience: 'intellimock-api',
+      expiresIn: SESSION_DAYS * 24 * 60 * 60,
+      issuer: 'intellimock',
+      jwtid: randomBytes(16).toString('hex'),
+    })
+    : randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
+  const expiresAtIso = expiresAt.toISOString();
   db.prepare('INSERT INTO auth_sessions (token_hash, user_id, expires_at, absolute_expires_at) VALUES (?, ?, ?, ?)')
-    .run(tokenHash, userId, expiresAt, expiresAt);
+    .run(tokenHash, userId, expiresAtIso, expiresAtIso);
   return token;
 }
 
@@ -148,7 +158,7 @@ export function createAuthRouter() {
       const user = db.prepare('SELECT id, display_name, email, role FROM users WHERE id = ?').get(result.lastInsertRowid);
       db.prepare('INSERT INTO password_recovery_codes (user_id, code_hash) VALUES (?, ?)')
         .run(user.id, recoveryCodeHash(recoveryCode));
-      const token = issueSession(db, user.id);
+      const token = issueSession(db, user.id, req.app.get('config')?.jwtSecret);
       return res.status(201).json({ token, user: publicUser(user), recoveryCode });
     } catch (error) { return next(error); }
   });
@@ -162,7 +172,7 @@ export function createAuthRouter() {
       if (!row || !row.is_active || !(await verifyPassword(password, row.password_hash))) {
         return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' } });
       }
-      const token = issueSession(db, row.id);
+      const token = issueSession(db, row.id, req.app.get('config')?.jwtSecret);
       return res.json({ token, user: publicUser(row) });
     } catch (error) { return next(error); }
   });
@@ -304,17 +314,7 @@ export function createAuthRouter() {
     } catch (error) { return next(error); }
   });
 
-  router.get('/me', (req, res) => {
-    const token = getBearer(req);
-    if (!token) return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Sign in to continue.' } });
-    const tokenHash = createHash('sha256').update(token).digest('hex');
-    const row = req.app.get('db').prepare(`SELECT u.id, u.display_name, u.email, u.role
-      FROM auth_sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > ? AND s.absolute_expires_at > ? AND u.is_active = 1`)
-      .get(tokenHash, new Date().toISOString(), new Date().toISOString());
-    if (!row) return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Your session has expired. Sign in again.' } });
-    return res.json({ user: publicUser(row) });
-  });
+  router.get('/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
 
   router.post('/logout', (req, res) => {
     const token = getBearer(req);
