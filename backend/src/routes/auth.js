@@ -18,9 +18,9 @@ function issueSession(db, userId, jwtSecret = '') {
     ? createAccessToken(userId, jwtSecret)
     : randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
+  const expiresAtIso = expiresAt.toISOString();
   db.prepare('INSERT INTO auth_sessions (token_hash, user_id, expires_at, absolute_expires_at) VALUES (?, ?, ?, ?)')
-    .run(tokenHash, userId, expiresAt, expiresAt);
+    .run(tokenHash, userId, expiresAtIso, expiresAtIso);
   return token;
 }
 
