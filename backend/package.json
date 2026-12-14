@@ -10,7 +10,7 @@
     "dev": "node --watch src/server.js",
     "test": "node --test tests/**/*.test.js",
     "admin:create": "node scripts/create-admin.js",
-    "seed:career-library": "node scripts/seed-career-library.js",
+    "seed:portal": "node scripts/seed-portal.js",
     "smoke": "node scripts/smoke.mjs",
     "verify:offline": "node scripts/offline-check.mjs"
   },

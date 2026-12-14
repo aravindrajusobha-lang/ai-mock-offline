@@ -1,23 +1,51 @@
-import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Search, X } from 'lucide-react';
 import { Navigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/career-library/Breadcrumbs.jsx';
 import CommonModuleSection from '../components/career-library/CommonModuleSection.jsx';
 import RoleCard from '../components/career-library/RoleCard.jsx';
+import ErrorBanner from '../components/common/ErrorBanner.jsx';
 import PageFrame from '../components/layout/PageFrame.jsx';
-import { getCareerDomain } from '../data/careerLibrary.js';
+import { getPortalBook } from '../api/portal.js';
 
 export default function CareerDomainPage() {
   const { domainSlug } = useParams();
   const [query, setQuery] = useState('');
-  const domain = getCareerDomain(domainSlug);
+  const [domain, setDomain] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const normalizedQuery = query.trim().toLowerCase();
   const roles = useMemo(() => (
-    domain?.roles.filter((role) => role.title.toLowerCase().includes(normalizedQuery)) ?? []
+    domain?.roles
+      .map(role => ({ ...role, bookSlug: domain.slug, summary: role.description || `Explore interview preparation for ${role.title}.` }))
+      .filter((role) => role.title.toLowerCase().includes(normalizedQuery)) ?? []
   ), [domain, normalizedQuery]);
 
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    getPortalBook(domainSlug)
+      .then(result => {
+        if (active) setDomain(result);
+      })
+      .catch(requestError => {
+        if (active) setError(requestError);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [domainSlug]);
+
+  if (loading) {
+    return <PageFrame><div className="career-page"><div className="career-empty-state" role="status">Loading career domain…</div></div></PageFrame>;
+  }
+  if (error) {
+    return <PageFrame><div className="career-page"><ErrorBanner error={error} /></div></PageFrame>;
+  }
   if (!domain) return <Navigate to="/career-library" replace />;
-  const Icon = domain.icon;
+  const Icon = BookOpen;
 
   return (
     <PageFrame>

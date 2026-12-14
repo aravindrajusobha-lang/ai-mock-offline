@@ -45,20 +45,28 @@ npm start -- --open
 
 Password recovery supports both a saved recovery code and one-time email reset links. Email links require a Resend API key and a verified sender address. Keep the key on the backend, set the frontend origin to the address where users open TalkReady, and restart the backend after configuration. Reset links expire after 30 minutes and can only be used once; resetting a password signs out all active sessions. Recovery requests do not reveal whether an email address has an account.
 
-For the Mongo-backed career library, set `MONGODB_URI` and
-`INTELLIMOCK_JWT_SECRET` in `backend/.env`, then restart. In production the
-JWT secret is required. Seed the domain/role/book/question catalog using
-`npm run seed:career-library`; see [the career-library API guide](docs/career-library-api.md)
-for the seeded role hierarchy, endpoints, authentication, and sample payloads.
-If MongoDB is unavailable, the backend still starts for the SQLite-backed
-application; the connection failure is logged and career-library endpoints
-return 503 until MongoDB is available.
+## Interview preparation portal
+
+The portal uses the existing SQLite database and Express API; it does not
+replace the local account/session store or require PostgreSQL/Prisma. Its
+migrations are applied at startup, and an empty catalog is seeded automatically.
+For administrator setup and the complete catalog, assessment, progress,
+saved-question, and mock-interview API reference, see
+[the interview portal API guide](docs/interview-portal-api.md).
+
+Production deployments must set `INTELLIMOCK_JWT_SECRET` to a random secret of
+at least 32 bytes. Development can continue using database-backed opaque
+sessions when this variable is unset. `INTELLIMOCK_ADMIN_EMAIL`,
+`INTELLIMOCK_ADMIN_PASSWORD`, and optionally `INTELLIMOCK_ADMIN_NAME` configure
+the `seed:portal` and `admin:create` scripts; existing account passwords are not
+reset by these scripts.
 
 ## Live interview in the landing page
 
 The hero's Interview room uses `POST /api/interview/chat` (SSE) and
 `POST /api/interview/summary`. It calls the configured model from the backend;
-the browser never receives an LLM API key. Keep Ollama running with the model
+the browser never receives an LLM API key. Each practice domain has five
+built-in questions that guide the interview. Keep Ollama running with the model
 named by `INTELLIMOCK_LOCAL_MODEL`, or configure Gemini before starting:
 
 ```powershell
@@ -138,6 +146,7 @@ backend/
       stemmer.js
       patterns.js
   migrations/001_init.sql
+  migrations/002_interview_portal.sql
   seed/               # built‑in note sets (populated by db/seed.js)
   scripts/create-admin.js
   scripts/seed-career-library.js

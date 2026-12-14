@@ -25,7 +25,6 @@ export const config = {
   resendApiKey: process.env.RESEND_API_KEY || '',
   emailFrom: process.env.TALKREADY_EMAIL_FROM || '',
   frontendUrl: process.env.TALKREADY_FRONTEND_URL || 'http://localhost:5173',
-  mongoUri: process.env.MONGODB_URI || '',
   jwtSecret: process.env.INTELLIMOCK_JWT_SECRET || '',
 };
 

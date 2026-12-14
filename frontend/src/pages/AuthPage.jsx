@@ -101,28 +101,13 @@ export default function AuthPage({ mode }) {
     );
   }
 
-  if (resetComplete) {
-    return (
-      <PageFrame>
-        <section className="auth-panel" aria-labelledby="reset-complete-title">
-          <p className="eyebrow">Password updated</p>
-          <h1 id="reset-complete-title">You can sign in again</h1>
-          <p className="auth-intro">Your password has been reset. Sign in with your new password.</p>
-          <Button className="auth-submit" onClick={() => { setResetComplete(false); setForgotMode(false); setRecoveryInput(''); setNewPassword(''); setValues((current) => ({ ...current, password: '' })); }}>Back to sign in</Button>
-        </section>
-      </PageFrame>
-    );
-  }
-
   return (
     <PageFrame>
       <section className="auth-panel" aria-labelledby="auth-title">
         <p className="eyebrow">IntelliMock</p>
-        <h1 id="auth-title">{forgotMode ? 'Reset your password' : isRegister ? 'Create your account' : 'Welcome back'}</h1>
+        <h1 id="auth-title">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
         <p className="auth-intro">
-          {forgotMode
-            ? 'Enter the recovery code you saved when you created your account.'
-            : isRegister
+          {isRegister
             ? 'Create a local account to keep your interview practice organized.'
             : 'Sign in to pick up your interview practice.'}
         </p>
