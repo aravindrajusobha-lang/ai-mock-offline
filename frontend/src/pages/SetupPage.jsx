@@ -9,6 +9,7 @@ import PageFrame from '../components/layout/PageFrame.jsx';
 import { useInterview } from '../context/InterviewContext.jsx';
 import { useNotes } from '../context/NotesContext.jsx';
 import { usePreferences } from '../context/PreferencesContext.jsx';
+import { useBookTheme } from '../context/BookThemeContext.jsx';
 import { createNote, prepareFile } from '../api/notes.js';
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -51,6 +52,7 @@ export default function SetupPage() {
   const { notes, loading: notesLoading, error: notesError, refreshNotes } = useNotes();
   const { startInterview, loading: starting, clearInterview } = useInterview();
   const { preferences } = usePreferences();
+  const { bookId } = useBookTheme();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const formRef = useRef(null);
@@ -148,7 +150,8 @@ export default function SetupPage() {
         style,
         questionCount: Number(questionCount),
       });
-      navigate(`/interview/${encodeURIComponent(id)}`);
+      const bookQuery = bookId ? `?book=${encodeURIComponent(bookId)}` : '';
+      navigate(`/interview/${encodeURIComponent(id)}${bookQuery}`);
     } catch (requestError) {
       setFormError(requestError);
     }

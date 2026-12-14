@@ -1,0 +1,111 @@
+.book-theme-root {
+  min-height: 100vh;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.book-theme-root .site-header {
+  border-color: var(--color-border);
+}
+
+.book-theme-root .brand-mark {
+  background-color: var(--book-accent-button);
+}
+
+.book-session-indicator {
+  display: flex;
+  width: min(100% - 3rem, var(--content-width));
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 auto;
+  padding: 0.65rem 0;
+  color: var(--color-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.book-session-indicator > span:first-child {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--book-accent);
+  box-shadow: 0 0 0 3px var(--book-accent-soft);
+}
+
+.book-session-indicator small {
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.book-theme-root .button-primary,
+.book-theme-root .career-primary-link {
+  color: #ffffff;
+  background-color: var(--book-accent-button);
+}
+
+.book-theme-root .button-primary:hover:not(:disabled),
+.book-theme-root .career-primary-link:hover {
+  color: #ffffff;
+  background-color: var(--book-accent-button-hover);
+}
+
+.book-theme-root .button-danger {
+  background-color: var(--book-danger-button);
+}
+
+.book-theme-root .button-danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--book-danger-button) 88%, #000000);
+}
+
+.book-theme-root .button-secondary {
+  color: var(--color-primary);
+}
+
+.book-theme-root .coaching-success h2 {
+  color: var(--color-success);
+}
+
+.book-theme-root .coaching-warning h2 {
+  color: var(--color-warning);
+}
+
+.book-theme-root .coaching-danger h2 {
+  color: var(--color-danger);
+}
+
+.book-theme-root .coaching-primary h2,
+.book-theme-root .coaching-accent h2 {
+  color: var(--color-primary);
+}
+
+.book-theme-root .career-book-copy,
+.book-theme-root .career-chapter-hero,
+.book-theme-root .career-detail-hero,
+.book-theme-root .report-page {
+  background: var(--book-gradient);
+}
+
+.book-theme-root .career-primary-link:focus-visible,
+.book-theme-root .button:focus-visible,
+.book-theme-root input:focus-visible,
+.book-theme-root textarea:focus-visible,
+.book-theme-root select:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .book-session-indicator {
+    width: min(100% - 2rem, var(--content-width));
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-theme-root {
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 import { CompleteShelfLandingPage } from '@designcodeio/threeui';
 import '@designcodeio/threeui/style.css';
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import '../styles/landing.css';
 
 export default function HomePage() {
@@ -20,6 +20,9 @@ export default function HomePage() {
 
   return (
     <div className="shader-frame">
+      <Link className="shelf-library-link" to="/career-library">
+        Career Library
+      </Link>
       <CompleteShelfLandingPage
         headingFont="iowan-old-style"
         bodyFont="inter"
