@@ -21,7 +21,10 @@ export const config = {
   dataDir: process.env.INTELLIMOCK_DATA_DIR || (process.platform === 'win32'
     ? path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE, 'AppData', 'Local'), 'TalkReady')
     : path.join(process.cwd(), 'data')),
-  staticDir: process.env.INTELLIMOCK_STATIC_DIR || null,
+  staticDir: process.env.INTELLIMOCK_STATIC_DIR || process.env.TALKREADY_STATIC_DIR || null,
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  emailFrom: process.env.TALKREADY_EMAIL_FROM || '',
+  frontendUrl: process.env.TALKREADY_FRONTEND_URL || 'http://localhost:5173',
 };
 
 // Ensure data directory exists

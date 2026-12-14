@@ -18,33 +18,6 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import '../styles/landing.css';
 
-const questions = [
-  {
-    question: 'Tell me about a project you are proud of. What was your role, and what made it successful?',
-    category: 'Behavioral',
-  },
-  {
-    question: 'How do you approach a problem when the requirements are not completely clear?',
-    category: 'Problem solving',
-  },
-  {
-    question: 'What is one skill you have been working to improve recently?',
-    category: 'Growth',
-  },
-  {
-    question: 'How would you explain a difficult idea to a teammate who is new to it?',
-    category: 'Communication',
-  },
-  {
-    question: 'Tell me about a time you had to change your plan after getting new information.',
-    category: 'Situational',
-  },
-  {
-    question: 'What would you like to learn in your next role?',
-    category: 'Motivation',
-  },
-];
-
 function Brand({ compact = false }) {
   return (
     <Link className={`landing-brand${compact ? ' landing-brand-compact' : ''}`} to="/" aria-label="IntelliMock home">
@@ -103,11 +76,8 @@ function Header({ isAuthenticated, appPath }) {
 }
 
 function InterviewPreview({ appPath }) {
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const currentQuestion = questions[questionIndex];
-
   return (
-    <div className="interview-preview-card" aria-label="Interactive interview preview">
+    <div className="interview-preview-card" aria-label="Interview preview">
       <div className="preview-topbar">
         <div className="preview-title-wrap">
           <span className="preview-live-dot" />
@@ -127,28 +97,10 @@ function InterviewPreview({ appPath }) {
           </div>
           <span className="preview-online"><i /> Online</span>
         </div>
-        <div className="preview-question">
-          <div className="preview-question-meta">
-            <span>{currentQuestion.category}</span>
-            <span>Question {questionIndex + 1} <span className="preview-of">of {questions.length}</span></span>
-          </div>
-          <h2>{currentQuestion.question}</h2>
-        </div>
         <div className="preview-agent-card">
           <span className="preview-agent-icon"><Sparkles size={16} /></span>
           <span className="preview-agent-copy"><strong>AI agent</strong><span>Personalized questions, thoughtful feedback</span></span>
           <span className="preview-agent-status">Ready</span>
-        </div>
-        <div className="preview-controls">
-          <span className="preview-next-label">Explore another question</span>
-          <button
-            type="button"
-            className="preview-next-button"
-            aria-label="Next sample question"
-            onClick={() => setQuestionIndex((index) => (index + 1) % questions.length)}
-          >
-            <ArrowRight size={18} />
-          </button>
         </div>
         <div className="preview-transcript">
           <span className="transcript-indicator"><AudioLines size={14} /></span>
@@ -156,8 +108,6 @@ function InterviewPreview({ appPath }) {
         </div>
       </div>
       <div className="preview-bottom">
-        <div className="preview-progress-label"><span>Session progress</span><strong>{questionIndex + 1} / {questions.length}</strong></div>
-        <div className="preview-progress-track"><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
         <Link to={appPath} className="preview-end-link">Open your practice space <ArrowRight size={14} /></Link>
       </div>
       <div className="floating-note floating-note-top"><span className="note-icon"><Sparkles size={15} /></span><span><b>Thoughtful feedback</b><small>After every session</small></span></div>

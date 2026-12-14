@@ -29,13 +29,19 @@ npm start -- --open
 |----------|-------------|---------|
 | `INTELLIMOCK_HOST` | Host to bind (loopback only unless `--allow-lan`) | `127.0.0.1` |
 | `INTELLIMOCK_PORT` | TCP port (0 = random for tests) | `3737` |
-| `INTELLIMOCK_DATA_DIR` | Directory where the local `talkready.db` database lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` (legacy default retained for existing data) |
-| `INTELLIMOCK_STATIC_DIR` | Optional folder for static assets (served after `/api`) | (none) |
+| `INTELLIMOCK_DATA_DIR` | Directory where the local `talkready.db` database lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` |
+| `INTELLIMOCK_STATIC_DIR` (`TALKREADY_STATIC_DIR` legacy alias) | Optional folder for static assets (served after `/api`) | (none) |
 | `INTELLIMOCK_MODEL_PROVIDER` | Optional interview wording provider: `ollama` or `gemini` | `ollama` |
 | `INTELLIMOCK_LOCAL_MODEL` | Installed Ollama model to use (for example, `qwen3:8b`) | First installed local model |
 | `INTELLIMOCK_LOCAL_MODEL_URL` | Ollama HTTP URL; must use loopback | `http://127.0.0.1:11434` |
 | `GEMINI_API_KEY` | Server-side Google Gemini API key; required when provider is `gemini` | (unset) |
 | `INTELLIMOCK_GEMINI_MODEL` | Gemini model name | `gemini-2.5-flash` |
+| `OPENAI_API_KEY` | Server-side key used to generate spoken interview questions | (optional) |
+| `RESEND_API_KEY` | Server-side Resend API key for password reset emails | (not configured) |
+| `TALKREADY_EMAIL_FROM` | Verified sender address used for password reset emails | (not configured) |
+| `TALKREADY_FRONTEND_URL` | Frontend origin used to build password reset links | `http://localhost:5173` |
+
+Password recovery supports both a saved recovery code and one-time email reset links. Email links require a Resend API key and a verified sender address. Keep the key on the backend, set the frontend origin to the address where users open TalkReady, and restart the backend after configuration. Reset links expire after 30 minutes and can only be used once; resetting a password signs out all active sessions. Recovery requests do not reveal whether an email address has an account.
 
 Use the `--allow-lan` CLI flag (not an environment variable) to allow non-loopback binding.
 
