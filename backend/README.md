@@ -63,7 +63,8 @@ reset by these scripts.
 
 The hero's Interview room uses `POST /api/interview/chat` (SSE) and
 `POST /api/interview/summary`. It calls the configured model from the backend;
-the browser never receives an LLM API key. Keep Ollama running with the model
+the browser never receives an LLM API key. Each practice domain has five
+built-in questions that guide the interview. Keep Ollama running with the model
 named by `INTELLIMOCK_LOCAL_MODEL`, or configure Gemini before starting:
 
 ```powershell

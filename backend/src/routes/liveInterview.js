@@ -4,6 +4,7 @@ import { generateWithConfiguredModel } from '../../../aiservice/src/models/manag
 
 const SYSTEM_PROMPT = `You are IntelliMock's AI interviewer. You conduct a realistic, calm, encouraging mock interview for the selected role, level and mode. Rules:
 - Ask exactly ONE question at a time. Never reveal future questions.
+- Ask the supplied built-in question exactly; do not replace it with a different question.
 - Start easy and increase difficulty gradually across 5 questions.
 - After the candidate answers, respond in this format:
   Feedback: 1-2 sentences on what was good.
@@ -35,6 +36,58 @@ const TOPIC_GUIDANCE = {
   'System Design': 'Focus on requirements, API boundaries, data storage, caching, queues, scalability, availability, observability, security, and trade-offs.',
   'Behavioral Interview': 'Focus on STAR stories, teamwork, conflict, leadership, ownership, failure, deadlines, communication, and reflection.',
   'HR & Career': 'Focus on introduction, strengths, weaknesses, motivation, career goals, culture fit, salary, and professional judgment.',
+};
+
+const BUILT_IN_QUESTIONS = {
+  'Coding Fundamentals': [
+    'How do you break a programming problem into smaller, testable steps?',
+    'How would you choose between a loop and recursion for a task?',
+    'How do you find and fix a bug when a program gives the wrong result?',
+    'What edge cases would you test for a function that processes a list?',
+    'Tell me about a coding mistake you learned from and how you avoided it later.',
+  ],
+  'Algorithms & DSA': [
+    'How would you find a repeated value in a list, and what is the time complexity?',
+    'When would you choose a hash map instead of searching an array?',
+    'How would you explain the difference between breadth-first and depth-first search?',
+    'How do you evaluate the time and space complexity of a solution?',
+    'Describe a problem where choosing the right data structure made the solution simpler.',
+  ],
+  'Frontend Development': [
+    'How would you make a form accessible to someone using only a keyboard?',
+    'What steps would you take to investigate a page that renders slowly?',
+    'How do you decide where UI state should live in a frontend application?',
+    'How would you test that a page works across different screen sizes?',
+    'Describe a frontend project decision you would revisit and what you learned.',
+  ],
+  'Backend Development': [
+    'How would you validate incoming data before storing it through an API?',
+    'What would you check first if an API request became noticeably slower?',
+    'How would you protect an endpoint that returns a user’s private data?',
+    'How do you make a backend operation reliable when a dependency is unavailable?',
+    'Describe a backend design trade-off you have made or would consider.',
+  ],
+  'System Design': [
+    'What requirements would you clarify before designing a new service?',
+    'How would you handle a service receiving far more read requests than expected?',
+    'How would you identify and reduce a bottleneck in a distributed system?',
+    'What trade-offs would you consider when designing for high availability?',
+    'Describe how you would explain a system design decision to your team.',
+  ],
+  'Behavioral Interview': [
+    'Tell me about a time you worked with a teammate who had a different approach.',
+    'Describe a disagreement at work or school and how you helped resolve it.',
+    'Tell me about a mistake you made and what you did after discovering it.',
+    'Describe a time you had to prioritize competing responsibilities.',
+    'What feedback has helped you grow, and how did you apply it?',
+  ],
+  'HR & Career': [
+    'Please introduce yourself and highlight experience relevant to your next role.',
+    'What interests you about this career direction?',
+    'What is one strength you would bring to a team, and how have you shown it?',
+    'What skill are you currently improving, and what steps are you taking?',
+    'What kind of team and work environment help you do your best work?',
+  ],
 };
 
 const chatLimiter = rateLimit({
@@ -121,13 +174,17 @@ function validateFeedback(value) {
 }
 
 function interviewerPrompt({ role, level, mode, questionNumber, isOpening }) {
+  const nextQuestion = isOpening ? 0 : questionNumber;
   const stage = isOpening
-    ? 'This is the opening. Greet the candidate briefly and ask the first easy question.'
+    ? 'This is the opening. Greet the candidate briefly and ask the supplied built-in question.'
     : questionNumber === 5
       ? 'The candidate has just answered question 5. Give feedback, a tip, and a score, then a short closing summary. Do not ask a next question.'
-      : `The candidate has just answered question ${questionNumber}. Give feedback, a tip, a score, and ask exactly one question ${questionNumber + 1}.`;
+      : `The candidate has just answered question ${questionNumber}. Give feedback, a tip, a score, and then ask exactly the supplied built-in question.`;
   const topicGuidance = TOPIC_GUIDANCE[role] || 'Keep questions relevant to the candidate selected practice topic.';
-  return `${SYSTEM_PROMPT}\n\nInterview configuration: role=${role}; level=${level}; mode=${mode}.\nTopic guidance: ${topicGuidance}\nCurrent question number: ${questionNumber} of 5.\n${stage}`;
+  const builtInQuestion = nextQuestion < 5
+    ? `Built-in question ${nextQuestion + 1}: ${BUILT_IN_QUESTIONS[role][nextQuestion]}`
+    : 'There is no next question; close the interview.';
+  return `${SYSTEM_PROMPT}\n\nInterview configuration: role=${role}; level=${level}; mode=${mode}.\nTopic guidance: ${topicGuidance}\nCurrent question number: ${questionNumber} of 5.\n${builtInQuestion}\n${stage}`;
 }
 
 function extractScore(content) {
