@@ -58,7 +58,7 @@ export default function SetupPage() {
   const [noteSetId, setNoteSetId] = useState(searchParams.get('noteId') || '');
   const [topicId, setTopicId] = useState(searchParams.get('topicId') || '');
   const [style, setStyle] = useState(preferences.interviewStyle);
-  const [role, setRole] = useState('Software Engineer');
+  const [role, setRole] = useState(searchParams.get('role') || 'Software Engineer');
   const [difficulty, setDifficulty] = useState(preferences.difficulty ?? 'medium');
   const [questionCount, setQuestionCount] = useState(String(preferences.questionCount));
   const [formError, setFormError] = useState(null);
@@ -232,7 +232,22 @@ export default function SetupPage() {
           <form ref={formRef} className="setup-form" onSubmit={submit}>
             <div className="field">
               <label htmlFor="target-role">Target role</label>
-              <input id="target-role" value={role} maxLength={100} onChange={(event) => setRole(event.target.value)} />
+              <input
+                id="target-role"
+                list="interview-topic-options"
+                value={role}
+                maxLength={100}
+                onChange={(event) => setRole(event.target.value)}
+              />
+              <datalist id="interview-topic-options">
+                <option value="Coding Fundamentals" />
+                <option value="Algorithms & DSA" />
+                <option value="Frontend Development" />
+                <option value="Backend Development" />
+                <option value="System Design" />
+                <option value="Behavioral Interview" />
+                <option value="HR & Career" />
+              </datalist>
             </div>
             <div className="field">
               <label htmlFor="note-set">Notes</label>

@@ -64,7 +64,11 @@ export default function AuthPage({ mode }) {
       } else {
         await login(credentials);
       }
-      navigate(location.state?.from?.pathname || '/app', { replace: true });
+      const returnLocation = location.state?.from;
+      const returnPath = returnLocation
+        ? `${returnLocation.pathname || '/app'}${returnLocation.search || ''}${returnLocation.hash || ''}`
+        : '/app';
+      navigate(returnPath, { replace: true });
     } catch (error) {
       setFormError(error);
     } finally {
@@ -80,7 +84,18 @@ export default function AuthPage({ mode }) {
           <h1 id="recovery-code-title">Keep access to your account</h1>
           <p className="auth-intro">Store this code somewhere private. It is shown only once and is required to reset your password.</p>
           <code className="recovery-code">{recoveryCode}</code>
-          <Button className="auth-submit" onClick={() => navigate('/app', { replace: true })}>I saved my code, continue</Button>
+          <Button
+            className="auth-submit"
+            onClick={() => {
+              const returnLocation = location.state?.from;
+              const returnPath = returnLocation
+                ? `${returnLocation.pathname || '/app'}${returnLocation.search || ''}${returnLocation.hash || ''}`
+                : '/app';
+              navigate(returnPath, { replace: true });
+            }}
+          >
+            I saved my code, continue
+          </Button>
         </section>
       </PageFrame>
     );

@@ -31,7 +31,7 @@ npm start -- --open
 | `INTELLIMOCK_PORT` | TCP port (0 = random for tests) | `3737` |
 | `INTELLIMOCK_DATA_DIR` | Directory where the local `talkready.db` database lives | Windows: `%LOCALAPPDATA%\TalkReady` else `./data` |
 | `INTELLIMOCK_STATIC_DIR` (`TALKREADY_STATIC_DIR` legacy alias) | Optional folder for static assets (served after `/api`) | (none) |
-| `INTELLIMOCK_MODEL_PROVIDER` | Optional interview wording provider: `ollama` or `gemini` | `ollama` |
+| `INTELLIMOCK_MODEL_PROVIDER` | Provider for optional interviewer wording and live hero chat: `ollama` or `gemini` | `ollama` |
 | `INTELLIMOCK_LOCAL_MODEL` | Installed Ollama model to use (for example, `qwen3:8b`) | First installed local model |
 | `INTELLIMOCK_LOCAL_MODEL_URL` | Ollama HTTP URL; must use loopback | `http://127.0.0.1:11434` |
 | `GEMINI_API_KEY` | Server-side Google Gemini API key; required when provider is `gemini` | (unset) |
@@ -42,6 +42,26 @@ npm start -- --open
 | `TALKREADY_FRONTEND_URL` | Frontend origin used to build password reset links | `http://localhost:5173` |
 
 Password recovery supports both a saved recovery code and one-time email reset links. Email links require a Resend API key and a verified sender address. Keep the key on the backend, set the frontend origin to the address where users open TalkReady, and restart the backend after configuration. Reset links expire after 30 minutes and can only be used once; resetting a password signs out all active sessions. Recovery requests do not reveal whether an email address has an account.
+
+## Live interview in the landing page
+
+The hero's Interview room uses `POST /api/interview/chat` (SSE) and
+`POST /api/interview/summary`. It calls the configured model from the backend;
+the browser never receives an LLM API key. Keep Ollama running with the model
+named by `INTELLIMOCK_LOCAL_MODEL`, or configure Gemini before starting:
+
+```powershell
+Copy-Item .env.example .env
+# In backend\.env set:
+# INTELLIMOCK_MODEL_PROVIDER=gemini
+# GEMINI_API_KEY=your_server_side_key
+npm run dev
+```
+
+The frontend uses the Vite `/api` proxy to the backend on port `3737` by default.
+Set `TALKREADY_FRONTEND_URL` to the frontend origin if it differs from
+`http://localhost:5173`; the backend applies origin checks and rate limits to
+the public live-interview routes.
 
 Use the `--allow-lan` CLI flag (not an environment variable) to allow non-loopback binding.
 
@@ -73,6 +93,7 @@ backend/
     routes/          # API routers
       health.js
       auth.js
+      liveInterview.js # public streamed landing-page interview and summary
       admin.js
       notes.js
       topics.js
