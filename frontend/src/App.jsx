@@ -17,6 +17,7 @@ import AdminRoute from './routes/AdminRoute.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import CareerLibraryPage from './pages/CareerLibraryPage.jsx';
 import CareerDomainPage from './pages/CareerDomainPage.jsx';
+import CareerBranchPage from './pages/CareerBranchPage.jsx';
 import InterviewBookPage from './pages/InterviewBookPage.jsx';
 import InterviewChapterPage from './pages/InterviewChapterPage.jsx';
 
@@ -30,6 +31,10 @@ export default function App() {
       <Route path="/" element={<Navigate to="/book-showcase" replace />} />
       <Route path="/book-showcase" element={<HomePage />} />
       <Route path="/career-library" element={<CareerLibraryPage />} />
+      <Route path="/career-library/:domainSlug/roles/:nodeId" element={<CareerBranchPage nodeType="role" />} />
+      <Route path="/career-library/:domainSlug/sub-roles/:nodeId" element={<CareerBranchPage nodeType="sub-role" />} />
+      <Route path="/career-library/:domainSlug/specializations/:nodeId" element={<CareerBranchPage nodeType="specialization" />} />
+      <Route path="/career-library/:domainSlug/topics/:nodeId" element={<CareerBranchPage nodeType="topic" />} />
       <Route path="/career-library/:domainSlug" element={<CareerDomainPage />} />
       <Route path="/interview-book/:roleSlug" element={<BookThemeProvider />}>
         <Route index element={<InterviewBookPage />} />

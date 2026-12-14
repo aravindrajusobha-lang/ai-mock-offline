@@ -2,6 +2,20 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { db } from './db/index.js';
+import { seedPortalCatalog } from './data/portalCatalogSeed.js';
+
+if (process.env.NODE_ENV === 'production' && !config.jwtSecret) {
+  throw new Error('INTELLIMOCK_JWT_SECRET is required in production.');
+}
+if (config.jwtSecret && Buffer.byteLength(config.jwtSecret) < 32) {
+  throw new Error('INTELLIMOCK_JWT_SECRET must contain at least 32 bytes.');
+}
+
+const portalBookCount = db.prepare('SELECT COUNT(*) AS count FROM portal_books').get().count;
+if (portalBookCount === 0) {
+  const seeded = seedPortalCatalog(db);
+  console.log(`Seeded the initial portal catalog with ${seeded.books} books.`);
+}
 
 const app = createApp({ db, config });
 const server = createServer(app);

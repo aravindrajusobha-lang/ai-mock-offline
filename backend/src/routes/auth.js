@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { requireAuth } from '../middleware/requireAuth.js';
-
-const scrypt = promisify(scryptCallback);
+import { createAccessToken } from '../services/accessTokens.js';
+import { hashPassword, verifyPassword } from '../services/passwords.js';
 const SESSION_DAYS = 30;
 const RESET_TOKEN_MINUTES = 30;
 const RESET_REQUEST_WINDOW_MS = 60 * 60 * 1000;
@@ -14,21 +13,10 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const resetIpBuckets = new Map();
 const recoveryAttempts = new Map();
 
-async function hashPassword(password, salt = randomBytes(16).toString('hex')) {
-  const derived = await scrypt(password, salt, 64, { N: 1 << 14, r: 8, p: 1 });
-  return `scrypt$${salt}$${derived.toString('hex')}`;
-}
-
-async function verifyPassword(password, stored) {
-  const [algorithm, salt, hex] = String(stored).split('$');
-  if (algorithm !== 'scrypt' || !salt || !hex) return false;
-  const expected = Buffer.from(hex, 'hex');
-  const actual = await scrypt(password, salt, expected.length, { N: 1 << 14, r: 8, p: 1 });
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
-}
-
-function issueSession(db, userId) {
-  const token = randomBytes(32).toString('base64url');
+function issueSession(db, userId, jwtSecret = '') {
+  const token = jwtSecret
+    ? createAccessToken(userId, jwtSecret)
+    : randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400000).toISOString();
   db.prepare('INSERT INTO auth_sessions (token_hash, user_id, expires_at, absolute_expires_at) VALUES (?, ?, ?, ?)')
@@ -148,7 +136,7 @@ export function createAuthRouter() {
       const user = db.prepare('SELECT id, display_name, email, role FROM users WHERE id = ?').get(result.lastInsertRowid);
       db.prepare('INSERT INTO password_recovery_codes (user_id, code_hash) VALUES (?, ?)')
         .run(user.id, recoveryCodeHash(recoveryCode));
-      const token = issueSession(db, user.id);
+      const token = issueSession(db, user.id, req.app.get('config')?.jwtSecret);
       return res.status(201).json({ token, user: publicUser(user), recoveryCode });
     } catch (error) { return next(error); }
   });
@@ -162,7 +150,7 @@ export function createAuthRouter() {
       if (!row || !row.is_active || !(await verifyPassword(password, row.password_hash))) {
         return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' } });
       }
-      const token = issueSession(db, row.id);
+      const token = issueSession(db, row.id, req.app.get('config')?.jwtSecret);
       return res.json({ token, user: publicUser(row) });
     } catch (error) { return next(error); }
   });
@@ -304,16 +292,29 @@ export function createAuthRouter() {
     } catch (error) { return next(error); }
   });
 
-  router.get('/me', (req, res) => {
-    const token = getBearer(req);
-    if (!token) return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Sign in to continue.' } });
-    const tokenHash = createHash('sha256').update(token).digest('hex');
-    const row = req.app.get('db').prepare(`SELECT u.id, u.display_name, u.email, u.role
-      FROM auth_sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > ? AND s.absolute_expires_at > ? AND u.is_active = 1`)
-      .get(tokenHash, new Date().toISOString(), new Date().toISOString());
-    if (!row) return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Your session has expired. Sign in again.' } });
-    return res.json({ user: publicUser(row) });
+  router.get('/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
+
+  router.post('/change-password', requireAuth, async (req, res, next) => {
+    try {
+      const currentPassword = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+      const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+      if (newPassword.length < 6 || newPassword.length > 128) {
+        return res.status(400).json({ error: { code: 'INVALID_PASSWORD', message: 'New password must be between 6 and 128 characters.' } });
+      }
+      const db = req.app.get('db');
+      const user = db.prepare('SELECT password_hash FROM users WHERE id = ? AND is_active = 1').get(req.user.id);
+      if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
+        return res.status(401).json({ error: { code: 'INVALID_CREDENTIALS', message: 'Current password is incorrect.' } });
+      }
+      const passwordHash = await hashPassword(newPassword);
+      const token = getBearer(req);
+      const currentTokenHash = createHash('sha256').update(token).digest('hex');
+      db.transaction(() => {
+        db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, req.user.id);
+        db.prepare('DELETE FROM auth_sessions WHERE user_id = ? AND token_hash != ?').run(req.user.id, currentTokenHash);
+      })();
+      return res.json({ message: 'Password changed successfully.' });
+    } catch (error) { return next(error); }
   });
 
   router.post('/logout', (req, res) => {

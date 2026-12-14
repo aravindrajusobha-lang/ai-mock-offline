@@ -39,5 +39,6 @@ export const db = (() => {
     active_prompt_category = (SELECT a.category FROM session_answers a WHERE a.session_id = s.id AND a.position = s.current_position),
     stage = 'MAIN_QUESTIONS'
     WHERE s.status = 'in_progress' AND s.active_prompt IS NULL`);
+  db.exec(fs.readFileSync(path.join(migrationsDir, '002_interview_portal.sql'), 'utf8'));
   return db;
 })();

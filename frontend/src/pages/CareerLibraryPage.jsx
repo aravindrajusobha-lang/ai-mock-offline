@@ -1,30 +1,61 @@
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, BookOpen, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CommonModuleSection from '../components/career-library/CommonModuleSection.jsx';
 import DomainCard from '../components/career-library/DomainCard.jsx';
 import RoleCard from '../components/career-library/RoleCard.jsx';
+import ErrorBanner from '../components/common/ErrorBanner.jsx';
 import PageFrame from '../components/layout/PageFrame.jsx';
-import { CAREER_DOMAINS, CAREER_ROLES, COMMON_MODULES } from '../data/careerLibrary.js';
+import { getPortalBooks } from '../api/portal.js';
+import { COMMON_MODULES } from '../data/careerLibrary.js';
 
 export default function CareerLibraryPage() {
   const [query, setQuery] = useState('');
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const normalizedQuery = query.trim().toLowerCase();
 
+  useEffect(() => {
+    let active = true;
+    getPortalBooks()
+      .then(result => {
+        if (active) setBooks(result);
+      })
+      .catch(requestError => {
+        if (active) setError(requestError);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const careerDomains = useMemo(() => books.map(book => ({
+    ...book,
+    icon: BookOpen,
+    roles: book.roles.map(role => ({
+      ...role,
+      bookSlug: book.slug,
+      summary: role.description || `Explore interview preparation for ${role.title}.`,
+    })),
+  })), [books]);
+  const careerRoles = useMemo(() => careerDomains.flatMap(domain => domain.roles), [careerDomains]);
+
   const matchingDomains = useMemo(() => {
-    if (!normalizedQuery) return CAREER_DOMAINS;
-    return CAREER_DOMAINS.filter((domain) => (
+    if (!normalizedQuery) return careerDomains;
+    return careerDomains.filter((domain) => (
       domain.title.toLowerCase().includes(normalizedQuery)
       || domain.description.toLowerCase().includes(normalizedQuery)
       || domain.roles.some((role) => role.title.toLowerCase().includes(normalizedQuery))
     ));
-  }, [normalizedQuery]);
+  }, [careerDomains, normalizedQuery]);
 
   const matchingRoles = useMemo(() => (
     normalizedQuery
-      ? CAREER_ROLES.filter((role) => role.title.toLowerCase().includes(normalizedQuery)).slice(0, 8)
+      ? careerRoles.filter((role) => role.title.toLowerCase().includes(normalizedQuery)).slice(0, 8)
       : []
-  ), [normalizedQuery]);
+  ), [careerRoles, normalizedQuery]);
 
   return (
     <PageFrame>
@@ -37,6 +68,7 @@ export default function CareerLibraryPage() {
               Choose your career path, explore job roles and prepare for real-world interviews with AI.
             </p>
           </div>
+          {error && <ErrorBanner error={error} />}
           <div className="career-library-search">
             <Search size={20} aria-hidden="true" />
             <input
@@ -53,13 +85,13 @@ export default function CareerLibraryPage() {
             )}
           </div>
           <div className="career-library-stats" aria-label="Career library overview">
-            <span><strong>{CAREER_DOMAINS.length}</strong> career domains</span>
-            <span><strong>{CAREER_ROLES.length}</strong> job roles</span>
+            <span><strong>{careerDomains.length}</strong> career domains</span>
+            <span><strong>{careerRoles.length}</strong> job roles</span>
             <span><strong>{COMMON_MODULES.length}</strong> common modules</span>
           </div>
         </section>
 
-        {matchingRoles.length > 0 && (
+        {!loading && !error && matchingRoles.length > 0 && (
           <section className="career-search-results" aria-labelledby="career-role-results-title">
             <div className="career-section-heading">
               <div>
@@ -84,7 +116,9 @@ export default function CareerLibraryPage() {
             </div>
             <span>{matchingDomains.length} domains</span>
           </div>
-          {matchingDomains.length > 0 ? (
+          {loading ? (
+            <div className="career-empty-state" role="status">Loading books and career paths…</div>
+          ) : matchingDomains.length > 0 ? (
             <div className="career-domain-grid">
               {matchingDomains.map((domain) => <DomainCard key={domain.slug} domain={domain} />)}
             </div>

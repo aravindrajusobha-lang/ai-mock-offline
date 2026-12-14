@@ -8,6 +8,8 @@ import { createNotesRouter } from './routes/notes.js';
 import { createInterviewsRouter } from './routes/interviews.js';
 import { createLiveInterviewRouter } from './routes/liveInterview.js';
 import { createReportsRouter } from './routes/reports.js';
+import { createPortalCatalogRouter } from './routes/portalCatalog.js';
+import { createPortalLearningRouter } from './routes/portalLearning.js';
 import { createAiRouter } from '../../aiservice/src/router.js';
 import { createHistoryRouter, createProgressRouter } from './routes/history.js';
 import { createDataRouter } from './routes/data.js';
@@ -57,6 +59,8 @@ export function createApp({ db, config }) {
   const apiRouter = express.Router();
   apiRouter.use('/health', createHealthRouter());
   apiRouter.use('/auth', createAuthRouter());
+  apiRouter.use('/', createPortalCatalogRouter());
+  apiRouter.use('/', createPortalLearningRouter());
   apiRouter.use('/notes', createNotesRouter());
   apiRouter.use('/interviews', createInterviewsRouter());
   apiRouter.use('/interview', createLiveInterviewRouter());
